@@ -1,0 +1,171 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Time Booking System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta content="Admin Dashboard" name="description" />
+    <meta content="ThemeDesign" name="author" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+    <link rel="shortcut icon" href="~/Content/images/S_Favicon_Green.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <link href="~/Content/css/bootstrap.min.css" rel="stylesheet" type="text/css">
+    <link href="~/Content/css/icons.css" rel="stylesheet" type="text/css">
+    <link href="~/Content/css/style.css" rel="stylesheet" type="text/css">
+    <link href="~/Content/Site.css" rel="stylesheet" />
+    <link rel="stylesheet" type="text/css" href="https://code.jquery.com/ui/1.12.0/themes/cupertino/jquery-ui.css" />
+
+    <script src="https://momentjs.com/downloads/moment-with-locales.js"></script>
+    @*<script src="~/Scripts/jquery-3.4.1.min.js"></script>*@
+    <script src="~/Scripts/jquery-3.7.1.min.js"></script>
+    @*<script src="~/Content/plugins/jquery-ui/jquery-ui.min.js"></script>*@
+
+    <!--Toastr -->
+    <link href="~/Content/toastr/toastr.css" rel="stylesheet" />
+    <script src="~/Content/toastr/toastr.js"></script>
+
+    <!-- Datatables-->
+    <script type="text/javascript" src="https://cdn.datatables.net/1.10.13/js/jquery.dataTables.min.js"></script>
+    <script type="text/javascript" src="https://cdn.datatables.net/fixedcolumns/3.2.2/js/dataTables.fixedColumns.min.js"></script>
+    @*<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/jq-2.2.4/dt-1.10.13/fc-3.2.2/fh-3.1.2/r-2.1.0/sc-1.4.2/datatables.min.css" />*@
+
+
+    @*<script src="//cdn.datatables.net/responsive/2.2.6/js/responsive.bootstrap.min.js"></script>*@
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+    <link href="~/Content/timepicker.css" rel="stylesheet" />
+    <script src="~/Scripts/timepicker.js"></script>
+    <style>
+        table.dataTable.nowrap th, table.dataTable.nowrap td {
+            white-space: unset;
+        }
+
+        table.dataTable tfoot td {
+            padding: 10px 5px 0px 5px;
+            border-top: 1px solid #111;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.disabled, .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover, .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:active {
+            cursor: default;
+            color: #666 !important;
+            border: 1px solid transparent;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            box-sizing: border-box;
+            display: inline-block;
+            min-width: 1.5em;
+            padding: 0.5em 1em;
+            margin-left: 2px;
+            text-align: center;
+            text-decoration: none !important;
+            cursor: pointer;
+            *cursor: hand;
+            color: #333 !important;
+            border: 1px solid transparent;
+            border-radius: 2px;
+        }
+
+            .dataTables_wrapper .dataTables_paginate .paginate_button.current, .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+                color: #ffffff !important;
+                border: 1px solid #979797;
+                background-color: white;
+                background: -webkit-gradient(linear, left top, left bottom, color-stop(0%, #035D6C), color-stop(100%, #035D6C));
+                background: -webkit-linear-gradient(top, #035D6C 0%, #035D6C 100%);
+                background: -moz-linear-gradient(top, #035D6C 0%, #035D6C 100%);
+                background: -ms-linear-gradient(top, #035D6C 0%, #035D6C 100%);
+                background: -o-linear-gradient(top, #035D6C 0%, #035D6C 100%);
+                background: linear-gradient(to bottom, #035D6C 0%, #035D6C 100%);
+            }
+
+        .dataTables_wrapper .dataTables_length {
+            float: left;
+        }
+
+        .dataTables_wrapper .dataTables_filter {
+            float: right;
+            text-align: right;
+        }
+    </style>
+
+</head>
+<body class="fixed-left">
+    <!-- Begin page -->
+    <div id="wrapper">
+        @Html.Partial("_PartialTopBar")
+        @Html.Partial("_PartialSideBar")
+
+        <!-- Start right Content here -->
+        <div class="content-page">
+
+            <!-- Start content -->
+            <div class="content">
+                @RenderBody()
+            </div>
+            <!-- content -->
+
+        </div>
+        <!-- End Right content here -->
+    </div>
+    <!-- END wrapper -->
+    <!-- jQuery  -->
+    <script src="~/Content/js/bootstrap.min.js"></script>
+    <script src="~/Content/js/modernizr.min.js"></script>
+    <script src="~/Content/js/detect.js"></script>
+    <script src="~/Content/js/fastclick.js"></script>
+    <script src="~/Content/js/jquery.slimscroll.js"></script>
+    <script src="~/Content/js/jquery.blockUI.js"></script>
+    <script src="~/Content/js/waves.js"></script>
+    <script src="~/Content/js/wow.min.js"></script>
+    <script src="~/Content/js/jquery.nicescroll.js"></script>
+    <script src="~/Content/js/jquery.scrollTo.min.js"></script>
+
+    <script src="~/Content/plugins/jquery-sparkline/jquery.sparkline.min.js"></script>
+
+
+    <script src="~/Content/pages/dashborad.js"></script>
+
+    <script src="~/Content/js/app.js"></script>
+    <script src="~/Content/js/Common.js"></script>
+
+
+    <!-- Plugins Init js -->
+    <script src="~/Content/pages/form-advanced.js"></script>
+
+    <script>
+        $('.ui-datepicker-inline').css('display', 'none');
+    </script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $(".loader").fadeOut("slow");
+            var res = @Html.Raw(Json.Encode(ViewBag.ResultMsg));
+            if (res != null)
+            {
+                if (res.IsSuccess)
+                {
+                    toastr.success(res.Msg, "Time Booking System");
+                }
+                else if (res.IsWarn)
+                {
+                    toastr.warning(res.Msg, "Time Booking System");
+                }
+                else if (res.IsInfo)
+                {
+                    toastr.info(res.Msg, "Time Booking System");
+                }
+                else
+                {
+                    toastr.error(res.Msg, "Time Booking System");
+                }
+            }
+
+            $(".open-left").click();
+        });
+    </script>
+
+
+</body>
+</html>

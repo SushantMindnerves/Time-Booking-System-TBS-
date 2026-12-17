@@ -1,0 +1,112 @@
+﻿@using System.Web.Optimization;
+@using TimeBookingSystem.Models;
+@{
+    ViewBag.Title = "Time Booking System";
+    UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["__UserInfo"];
+}
+<style>
+    .dropdown-menu > li > a:hover,
+    .dropdown-menu > li > a:focus {
+        color: #000 !important;
+    }
+</style>
+<!-- Top Bar Start -->
+<div class="topbar" style="z-index:1;">
+    <!-- LOGO -->
+    <div class="topbar-left">
+        <div class="text-center">
+            <a href="@Url.Action("Index", "Home")" class="logo"><img src="~/Content/images/Suzlon_Logo_White.png"></a>
+            <a href="@Url.Action("Index", "Home")" class="logo-sm"><img src="~/Content/images/s_logo_white.png" height="50"></a>
+        </div>
+    </div>
+    <!-- Button mobile view to collapse sidebar menu -->
+    <div class="navbar navbar-default" role="navigation">
+        <div class="container">
+            <div class="">
+                <div class="pull-left">
+                    <button type="button" class="button-menu-mobile open-left waves-effect waves-light">
+                        <i class="ion-navicon"></i>
+                    </button>
+                    <span class="clearfix"></span>
+                </div>
+
+                <div class="navbar-form pull-left" role="search">
+                    <div class="form-group">
+                        <label class="panel-title vertical-center" style="font-size:23px;color:#ffffff;font-weight:600;margin-left:15px;">
+                            Time Booking System
+                        </label>
+                    </div>
+                </div>
+                         
+                @*<div class="navbar-form pull-right">
+                        <label class="panel-title" style="font-size:16px;color:#ffffff;font-weight:600;">
+                            Log Out
+                        </label>
+                    </div>*@
+
+            <ul class="nav navbar-nav navbar-right pull-right">
+                <li>
+                    <a href="~/Content/user_manual/Work_Instruction for Time Booking.pdf" class="dropdown-toggle waves-effect waves-light" target="_blank">
+                        <i class="fa fa-book"></i> User Manual 
+                    </a>
+                </li>
+                <li>
+                    <a href="@Url.Action("Index","Home")" class="dropdown-toggle waves-effect waves-light" data-toggle="dropdown" aria-expanded="true">
+                        <i class="fa fa-clock-o" aria-hidden="true"></i> Session Timeout :
+                        <label class="countdown" style="font-weight:600;"></label>
+                    </a>
+                </li>
+
+                <li class="dropdown">
+                    <a href="@Url.Action("Index","Home")" class="dropdown-toggle waves-effect waves-light" data-toggle="dropdown" aria-expanded="true">
+                        <i class="fa fa-user" aria-hidden="true"></i>
+                        <label style="font-weight:600;">@_userInfo.Name</label>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a href="@Url.Action("LogOut", "Login")" class="waves-effect" title="Sign Out">
+                                <i class="fa fa-sign-out" aria-hidden="true"></i>
+                                <span> Sign Out </span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+            </ul>
+            </div>
+            <!--/.nav-collapse -->
+        </div>
+    </div>
+</div>
+<!-- Top Bar End -->
+<script>
+
+    var timer2 = "15:01";
+
+    $(document).ready(function () {
+
+        var interval = setInterval(function () {
+
+            var timer = timer2.split(':');
+            //by parsing integer, I avoid all extra string processing
+            var minutes = parseInt(timer[0], 10);
+            var seconds = parseInt(timer[1], 10);
+            --seconds;
+            minutes = (seconds < 0) ? --minutes : minutes;
+            if (minutes < 0) clearInterval(interval);
+            seconds = (seconds < 0) ? 59 : seconds;
+            seconds = (seconds < 10) ? '0' + seconds : seconds;
+            //minutes = (minutes < 10) ?  minutes : minutes;
+            $('.countdown').html(minutes + ':' + seconds);
+            if (minutes < 0) clearInterval(interval);
+            //check if both minutes and seconds are 0
+            if ((seconds <= 0) && (minutes <= 0)) clearInterval(interval);
+            timer2 = minutes + ':' + seconds;
+        }, 1000);
+
+        // setInterval();
+    });
+
+
+
+</script>

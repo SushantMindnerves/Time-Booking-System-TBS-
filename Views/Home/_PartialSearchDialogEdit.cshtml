@@ -1,0 +1,130 @@
+﻿@using System.Web.Optimization;
+@using TimeBookingSystem.Models;
+@model IOSearchModel
+@{
+    ViewBag.Title = "";
+    // UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["__userDetails"];
+}
+@{
+    List<SelectListItem> orderTypes = new List<SelectListItem>();
+    orderTypes.Add(new SelectListItem { Text = "CPJT-PLM cProjects Internal Order [TSG]", Value = "CPJT", Selected = false });
+    orderTypes.Add(new SelectListItem { Text = "ZCPJ-PLM cProjects Statistical  IO [TSG]", Value = "ZCPJ", Selected = false });
+
+}
+
+<style>
+    .modal {
+        z-index: 100001 !important;
+    }
+</style>
+
+
+<div style="display:none" class="modal" id="divSearchIODialogEdit">
+    <div>
+        <div style="margin-bottom:10px;">
+            <div class="card-body p-2">
+                <div class="container-fluid p-0 table-responsive">
+                    <div class="row">
+                        <div class="col-sm-7">
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-sm-4">
+                                        <i class="fa fa-info-circle"></i> @Html.Label("Order Type :", new { @class = "lable-iosearch" })
+                                    </div>
+                                    <div class="col-sm-8">
+                                        @Html.DropDownListFor(m => m.Order_Type, orderTypes, new { @class = "form-control textbox-iosearch" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-sm-5">
+                                        <i class="fa fa-area-chart"></i> @Html.Label("CO Area :", new { @class = "lable-iosearch" })
+                                    </div>
+                                    <div class="col-sm-7">
+                                        @Html.TextBoxFor(m => m.CO_Area, string.Empty, new { Value = "1000", @class = "form-control textbox-iosearch", @placeholder = "Order Type", @readonly = "readonly" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-7">
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-sm-4">
+                                        <i class="fa fa-comments"></i> @Html.Label("Description :", new { @class = "lable-iosearch" })
+                                    </div>
+                                    <div class="col-sm-8">
+                                        @Html.TextBoxFor(m => m.Description, string.Empty, new { @class = "form-control textbox-iosearch", @placeholder = "Order Type" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-5">
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-sm-5">
+                                        <i class="fa fa-info-circle"></i> @Html.Label("Order :", new { @class = "lable-iosearch" })
+                                    </div>
+                                    <div class="col-sm-7">
+                                        @Html.TextBoxFor(m => m.Order, string.Empty, new { @class = "form-control textbox-iosearch", @placeholder = "Order Type" })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                        </div>
+
+                        <div class="col-sm-6 horizontal-center" style="margin-top:7px;">
+                            <input class="primary-btn-search" type="button" id="btnSearchEdit" value="Search" />
+                            <input class="dangor-btn-search" type="button" id="btnExitEdit" value="Exit" formaction='@Url.Action("AddData", "Home")' />
+                        </div>
+                    </div>
+
+                    <div id="lstSearchResultEdit" class="row" style="margin-top:10px;">                      
+                        @*@Html.Partial("_PartialSearchTable", new List<IOSearchModel>())*@
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $("body").on("click", "#btnSearchEdit", function () {
+            SearchIOEdit();
+        });
+
+        $("body").on("click", "#btnExitEdit", function () {
+            CloseDialog();
+        });
+
+    });
+
+
+   function SearchIOEdit() {
+       var _Order_Type = $("#Order_Type").val();
+       var _CO_Area = $("#CO_Area").val();
+       var _Description = $("#Description").val();
+       var _Order = $("#Order").val();
+
+	   $.ajax({
+	   		json: 'POST',
+	   		url: "@Url.Action("GetAllInternalOrdersEdit", "Home")",
+           datatype: "json",
+           data: { companyCode: _CO_Area, orderType: _Order_Type, orderDescription: _Description, orderNumber: _Order },
+	   		async: false,
+           success: function (data) {
+               $("#lstSearchResultEdit").html(data);
+           }
+       });
+	}
+</script>

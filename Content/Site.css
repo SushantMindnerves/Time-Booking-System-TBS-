@@ -1,0 +1,357 @@
+﻿/* datepicker css */
+
+.ui-datepicker {
+    background: white;
+    font-size: 12px;
+    padding: 10px;
+    border: 1px solid rgba(21,142,163,1);
+    width: 265px !important;
+}
+
+    .ui-datepicker table td {
+        text-align: center !important;
+        padding: 5px;
+    }
+
+    .ui-datepicker a {
+        cursor: pointer !important;
+        text-decoration: none !important;
+    }
+
+.ui-datepicker-prev {
+}
+
+.ui-datepicker-next {
+    float: right !important;
+}
+
+.ui-datepicker-title {
+    text-align: center !important;
+    font-weight: bold !important;
+}
+
+.ui-widget.ui-widget-content {
+    border: 2px solid rgba(21,142,163,1) !important;
+}
+
+.ui-datepicker th {
+    padding: .7em .3em !important;
+    text-align: center !important;
+    font-weight: bold !important;
+    border: 0 !important;
+    color: rgba(21,142,163,1) !important;
+}
+
+.ui-state-default,
+.ui-widget-content .ui-state-default,
+.ui-widget-header .ui-state-default {
+    /* border: 1px solid rgba(21,142,163,1) !important;*/
+    background: white !important;
+    /*font-weight: normal !important;
+    color: rgba(21,142,163,1) !important;*/
+    font-weight: 700 !important;
+    color: rgb(11 113 118) !important;
+    padding: 2px 4px;
+}
+
+a.ui-state-default:hover {
+    border: 1px solid white !important;
+    background: rgba(21,142,163,1) !important;
+    font-weight: bold !important;
+    color: black !important;
+}
+
+.ui-state-active, .ui-widget-content .ui-state-active,
+.ui-widget-header .ui-state-active {
+    border: 1px solid white !important;
+    background: rgba(21,142,163,1) !important;
+    font-weight: bold !important;
+    color: #FFFFFF !important;
+}
+
+.ui-state-highlight,
+.ui-widget-content .ui-state-highlight, .ui-widget-header .ui-state-highlight {
+    border: 1px solid #dad55e !important;
+    background: #fffa90 !important;
+    color: black !important;
+}
+
+.ui-widget-header {
+    /*border: 1px solid rgba(21,142,163,1) !important;
+    background: #080808 !important;
+    color: rgba(21,142,163,1) !important;*/
+    font-weight: bold !important;
+    font-size: 12px;
+}
+
+.ui-datepicker-month {
+    border: 1px solid rgba(21,142,163,1) !important;
+    color: rgba(21,142,163,1);
+    margin-left: 10px;
+    padding: 3px;
+}
+
+.ui-datepicker-year {
+    border: 1px solid rgba(21,142,163,1) !important;
+    color: rgba(21,142,163,1);
+    margin-left: 10px;
+    padding: 3px;
+}
+
+.ui-datepicker-prev {
+    border: 1px solid rgba(21,142,163,1) !important;
+    color: rgba(21,142,163,1);
+    padding: 3px;
+    font-size: 12px;
+}
+
+.ui-datepicker-next {
+    border: 1px solid rgba(21,142,163,1) !important;
+    color: rgba(21,142,163,1);
+    padding: 3px;
+    font-size: 12px;
+}
+
+
+
+label {
+    display: inline-block;
+    max-width: 100%;
+    margin-bottom: 0px;
+    font-weight: 100;
+}
+
+.day-panel {
+    /* background-color: rgba(21,142,163,1);
+    color: white !important;*/
+    background-color: rgb(197 245 253);
+    color: #080808 !important;
+    /* border-radius: 7px;*/
+    border: none !important;
+    padding: 2px 10px;
+}
+
+.panel-active {
+    background-color: rgb(3 93 108) !important;
+    color: white !important;
+    /*border-radius: 7px;*/
+    border: none !important;
+    padding: 5px 10px;
+}
+
+.time-range-badget {
+    background: rgb(3 93 108);
+    color: white;
+    border-radius: 15px;
+    padding: 5px 25px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.date-title {
+    margin-bottom: 0;
+    margin-top: 0;
+    /* font-family: 'Prompt', sans-serif;*/
+    font-size: 14px;
+    padding: 0px 10px;
+}
+
+.date-lable {
+    font-size: 12px;
+}
+
+.value-lable {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+
+#ui-datepicker-div {
+    display: none;
+}
+
+
+
+.table-bordered.dataTable > thead > tr > th {
+    color: #ffffff;
+    background: rgb(3 93 108);
+    font-weight: 600;
+    font-size: 13px;
+    font-family: system-ui;
+    text-align:center;
+}
+
+.dataTables_empty {
+    display: none;
+}
+
+.primary-btn {
+    background: rgb(3 93 108);
+    color: #ffffff;
+    border: 1px solid rgb(3 93 108);
+    border-radius: 20px;
+    padding: 5px 17px;
+    font-weight: 600;
+    text-decoration: none;
+    font-family: system-ui;
+}
+
+.primary-btn-right {
+    background: rgb(3 93 108);
+    color: #ffffff;
+    border: 1px solid rgb(3 93 108);
+    border-radius: 20px;
+    padding: 5px 17px;
+    font-weight: 600;
+    text-decoration: none;
+    font-family: system-ui;
+    float: right;
+    margin-right: 20px;
+}
+
+
+.dangor-btn {
+    background: rgb(221 100 14);
+    color: #ffffff;
+    border: 1px solid rgb(221 100 14);
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-weight: 600;
+    text-decoration: none;
+    font-family: system-ui;
+}
+
+.activity-type {
+    padding: 4px 10px;
+    border: 1px solid;
+    border-radius: 3px;
+}
+
+.input_box_table {
+    line-height: normal;
+    border-radius: 3px;
+    border: 1px solid;
+    padding: 6px 6px;
+}
+
+.searchImg {
+    position: relative;
+    left: -20px;
+    z-index: 2;
+    font-size: 14px;
+    color: rgb(3 93 108);
+    top: 6px;
+}
+
+.ui-dialog .ui-dialog-title {
+    color: white;
+}
+
+.ui-dialog .ui-dialog-titlebar {
+    background: rgb(3 93 108);
+}
+
+.ui-dialog-titlebar-close {
+    /*background:#000;*/
+    display: none;
+}
+
+.ui-button-icon-only {
+    width: 2em;
+    box-sizing: border-box;
+    text-indent: -9999px;
+    white-space: nowrap;
+}
+
+.ui-dialog .ui-dialog-titlebar-close {
+    position: absolute;
+    right: .3em;
+    top: 50%;
+    width: 21px;
+    margin: -10px 0 0 0;
+    padding: 1px;
+    height: 20px;
+}
+
+.textbox-iosearch {
+    padding: 0px 10px;
+    font-size: 12px !important;
+    height: 30px;
+    color: #080808;
+}
+
+.lable-iosearch {
+    font-size: 12px !important;
+    font-family: system-ui;
+    font-weight: 600;
+}
+
+.primary-btn-search {
+    background: rgb(3 93 108);
+    color: #ffffff !important;
+    border: 1px solid rgb(3 93 108);
+    border-radius: 20px;
+    padding: 2px 17px;
+    font-weight: 600;
+    font-size: 13px !important;
+    text-decoration: none;
+    font-family: system-ui !important;
+    margin-left: 5px;
+    margin-right: 5px;
+}
+
+
+.dangor-btn-search {
+    background: rgb(221 100 14);
+    color: #ffffff;
+    border: 1px solid rgb(221 100 14);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 13px !important;
+    font-family: system-ui !important;
+    margin-left: 5px;
+    margin-right: 5px;
+}
+
+div.dataTables_wrapper div.dataTables_length label {
+    font-weight: normal;
+    text-align: left;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.display-none {
+    display: none;
+}
+
+a:hover {
+    color: #ffffff !important;
+}
+
+/* Tooltip container */
+.tooltip {
+    position: relative;
+    display: inline-block;
+    border-bottom: 1px dotted black; /* If you want dots under the hoverable text */
+}
+
+    /* Tooltip text */
+    .tooltip .tooltiptext {
+        visibility: hidden;
+        width: min-content;
+        background-color: black;
+        color: #fff;
+        text-align: center;
+        padding: 5px 0;
+        border-radius: 6px;
+        /* Position the tooltip text - see examples below! */
+        position: absolute;
+        z-index: 1;
+    }
+
+    /* Show the tooltip text when you mouse over the tooltip container */
+    .tooltip:hover .tooltiptext {
+        visibility: visible;
+    }

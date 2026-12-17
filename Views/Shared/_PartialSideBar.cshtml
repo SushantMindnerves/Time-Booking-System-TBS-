@@ -1,0 +1,85 @@
+﻿@using TimeBookingSystem.Models
+@{
+    UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["__UserInfo"];
+}
+
+<!-- ========== Left Sidebar Start ========== -->
+<div class="left side-menu">
+    <div class="sidebar-inner slimscrollleft">
+
+        <div id="sidebar-menu">
+
+            <ul>
+                <li>
+                    <a href="@Url.Action("Index", "Home")" class="waves-effect" title="Dashboard">
+                        <i class="ti-home"></i>
+                        <span> Dashboard </span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="@Url.Action("SearchAndExportUser", "Admin")" title="Search & Export">
+                        <i class="fa fa-search" aria-hidden="true"></i>
+                        <span> Search & Export </span>
+                    </a>
+                </li>
+                @if (_userInfo.DomainID == "40962")
+                {
+                    <li>
+                        <a href="@Url.Action("SearchAndExportAllUser", "Admin")" title="Search & Export All User ">
+                            <i class="fa fa-search-plus" aria-hidden="true"></i>
+                            <span> Search & Export All User</span>
+                        </a>
+                    </li>
+                }
+
+                @if (_userInfo.RoleId > 0)
+                {
+
+                    <li>
+                        <a href="@Url.Action("SearchAndExport", "Admin")" title="Admin Report">
+                            <i class="fa fa-pie-chart" aria-hidden="true"></i>
+                            <span> Admin Report </span>
+                        </a>
+                    </li>
+
+
+                    <li>
+                        <a href="@Url.Action("Index", "Admin")" class="waves-effect" title="Manage User">
+                            <i class="fa fa-user" aria-hidden="true"></i>
+                            <span> Manage User </span>
+                        </a>
+                    </li>
+
+
+
+                    @*<li class="has_sub">
+                            <a href="javascript:void(0);" class="waves-effect">
+                                <i class="ti-agenda"></i>
+                                <span> Admin </span> <span class="pull-right"><i class="mdi mdi-plus"></i></span>
+                            </a>
+                            <ul class="list-unstyled">
+                                <li><a href="@Url.Action("Index", "Admin")"> <i class="ti-agenda"></i>Manage User</a></li>
+                                <li><a href="@Url.Action("SearchAndExport", "Admin")"> <i class="ti-agenda"></i>Report</a></li>
+                            </ul>
+                        </li>*@
+                }
+                <li>
+                    <a href="~/Content/user_manual/Work_Instruction for Time Booking.pdf" target="_blank" class="waves-effect" title="User Manual">
+                        <i class="fa fa-book" aria-hidden="true"></i>
+                        <span> User Manual </span>
+                    </a>
+                </li>`
+
+                <li>
+                    <a href="@Url.Action("LogOut", "Login")" class="waves-effect" title="Sign Out">
+                        <i class="fa fa-sign-out" aria-hidden="true"></i>
+                        <span> Sign Out </span>
+                    </a>
+                </li>
+            </ul>
+
+        </div>
+    </div>
+</div>
+<!-- Left Sidebar End -->

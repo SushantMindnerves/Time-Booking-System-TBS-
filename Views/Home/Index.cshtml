@@ -1,0 +1,1976 @@
+﻿@using System.Web.Optimization;
+@using TimeBookingSystem.Models;
+@{
+    ViewBag.Title = "Time Booking System";
+    UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["__UserInfo"];
+}
+<style>
+    .panel .panel-body {
+        padding: 0px;
+        margin: 0px 20px;
+    }
+
+    .total-hrs-day {
+        float: right;
+        font-size: 15px;
+        color: #000;
+        background: #f7f5f5;
+        padding: 5px 15px;
+        margin: 1px 20px 0px 10px;
+        border-radius: 25px;
+    }
+
+    table {
+        table-layout: fixed;
+    }
+
+    td {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 11px;
+        text-align: center;
+    }
+
+    input {
+        text-overflow: ellipsis;
+    }
+
+    textarea {
+        text-align: start;
+    }
+
+    .input-group-addon {
+        padding: 3px 7px;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1;
+        color: #555;
+        text-align: center;
+        background-color: #eee;
+        border: 1px solid #7a7575 !important;
+        border-radius: 4px;
+    }
+
+    .timepicker .chose-all .text {
+        font: bold 12px/15px arial, sans-serif;
+    }
+
+    .input-group-icon {
+        padding: 6px 7px;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1;
+        color: #555;
+        text-align: center;
+        background-color: #eee;
+        border: 1px solid #7a7575 !important;
+        border-radius: 4px;
+    }
+
+    input[type=text], select, textarea {
+        width: 100%;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+        resize: vertical;
+    }
+
+    .time-position {
+        position: absolute;
+        width: 10%;
+        display: flex;
+    }
+
+    .clock-icon {
+        position: relative;
+        left: -20px;
+        z-index: 2;
+        font-size: 15px;
+        color: rgb(3 93 108);
+        margin-top: 4px;
+    }
+
+    .day-panel {
+        cursor: pointer;
+    }
+
+    .date-lable {
+        cursor: pointer;
+    }
+</style>
+
+<div class="container">
+    <!-- Page-Title -->
+
+    <div class="row" style="margin-top:-10px;">
+        <div class="horizontal-center">
+            <div class="row">
+                <div class="input-daterange input-group" id="date-range" style="display:flex;flex-wrap:wrap;">
+
+                    <span class="bg-primary text-white b-0" style="color:#FFFFFF;padding:9px;">From Date</span>
+                    <div style="display:flex;margin-right:-16px;z-index:0;">
+                        <input style="color: #000; font-weight: 500; cursor: pointer;" for="FromDate" type="text" placeholder="From Date" class="form-control" name="FromDate" id="FromDate" readonly />
+                        @*<i class="fa fa-calendar searchImg" style="font-size:18px;cursor:pointer;" for="FromDate"></i>*@
+                        <label class="clock-icon" for="FromDate" style="cursor:pointer;font-size:18px;">
+                            <i class="fa fa-calendar" aria-hidden="true" for="FromDate"></i>
+                        </label>
+                    </div>
+
+                    <span class="bg-primary text-white b-0" style="color:#FFFFFF;padding:9px;">To Date</span>
+                    <div style="display:flex;z-index:0;">
+                        <input style="color:#000;font-weight:500;" type="text" placeholder="End Date" class="form-control" for="EndDate" name="EndDate" id="EndDate" readonly />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row horizontal-center" style="margin: 10px;">
+        <h5 class="time-range-badget">
+            Working Hours Recorded from Monday,&nbsp;<lable id="lblStartDate">  </lable> to Sunday,&nbsp;<label id="lblEndDate" style="font-weight:500;"> </label>.
+        </h5>
+    </div>
+
+    <div class="row center">
+        @Html.Partial("_PartialTotalHrsBar")
+    </div>
+
+    <!--<div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Task Details  </h3>
+                </div>
+                <div class="panel-body table-responsive">
+                    <table id="task_table" class="table table-striped table-bordered nowrap" width="100%" style="padding:10px;">
+                        <thead>
+                            <tr>
+                                <th>Internal Order</th>
+                                <th>Activity Type</th>
+                                <th width="15%">IO Code Description</th>
+                                <th width="12%">Activity Description</th>
+                                <th width="10%">Remarks</th>-->
+    @*<th>Start Time</th>
+        <th>End Time</th>*@
+    <!--<th>Hours </th>
+            <th>Action</th>
+            <th hidden>IsSubmitted</th>
+        </tr>
+    </thead>-->
+    @*<tbody id="lstData">
+        </tbody>*@
+    <!--<tfoot>
+        <tr>
+
+            <td>
+                <div class="input-group bootstrap-timepicker" style="display: flex;cursor:pointer;">
+                    <input type="text" class="search_IO input_box_table" id="txtIO" readonly style="cursor:pointer;" title="Search Internal Order " />
+                    <i class="glyphicon glyphicon-search searchImg search_IO" aria-hidden="true"></i>
+
+                </div>
+
+                <input type="text" class="search_IO input_box_table display-none" id="txtOrderType" readonly />
+                <input type="text" class="search_IO input_box_table display-none" id="txtCoArea" readonly />
+            </td>
+            <td>
+                <select class="activity-type" name="txtActivityType" id="txtActivityType">
+                    <option selected="selected" value="">Select</option>
+                    <option value="TSGCPR">TSGCPR</option>
+                    <option value="TSGSTA">TSGSTA</option>
+                </select>
+            </td>
+            <td>
+
+                <div class="input-group bootstrap-timepicker" style="display: flex; cursor: pointer;" title="Search Internal Order">
+                    <input type="text" class="search_IO input_box_table" id="txtIODesc" readonly style="cursor:pointer;" />
+                    <i class="glyphicon glyphicon-search searchImg search_IO" aria-hidden="true"></i>
+                </div>
+            </td>
+
+            <td>
+                <textarea type="text" value="" class="input_box_table" id="txtActivityDesc" style="text-align:start;">
+                </textarea>
+            </td>
+            <td>
+                <textarea type="text" value="" id="txtRemark" class="input_box_table" style="text-align: start;">
+                </textarea>
+            </td>-->
+    @*<td>
+            <div class="input-group bootstrap-timepicker time-position" style="cursor:pointer;" title="Start Time">
+                @Html.TextBox("txtStartTime", string.Empty, new { @class = "input_box_table", @id = "txtStartTime", @style = "cursor:pointer;", @autocomplete = "off" })
+                <label class="clock-icon" for="txtStartTime" style="cursor:pointer;">
+                    <i class="fa fa-clock-o" aria-hidden="true" for="txtStartTime"></i>
+                </label>
+            </div>
+        </td>
+
+        <td>
+            <div class="input-group bootstrap-timepicker time-position" style="cursor:pointer;" title="End Time">
+                @Html.TextBox("txtEndTime", string.Empty, new { @class = "input_box_table", @id = "txtEndTime", @style = "cursor:pointer;", @autocomplete = "off" })
+                <label class="clock-icon" for="txtEndTime" style="cursor:pointer;">
+                    <span class="fa fa-clock-o"></span>
+                </label>
+            </div>
+        </td>*@
+
+    <!--<td><input type="text" class="input_box_table" id="txtHrs" readonly /></td>
+                                <td><input class="primary-btn" type="button" id="btnAdd" value="Add" formaction='@Url.Action("AddData", "Home")' /></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="row" style="padding:15px;">
+                    <input class="primary-btn-right" type="button" id="button" value="Submit" onclick="checkValidation();" />
+                    <input class="primary-btn-right btn-success" type="button" id="button" value="Save" onclick="checkValidationSave();" />
+
+                    <div class="dtr-title total-hrs-day">
+                        <label style="font-weight:600;"> Total Selected Day Hours : &nbsp; </label>
+                        <label style="font-weight:600;" id="TotalHrsDay"> 00.00</label>
+                    </div>
+
+
+                    <div class="dtr-title total-hrs-day" style="background:green;" id="IdSubmitted">
+                        <label style="font-weight:600;color:white;"> Submitted </label>
+                    </div>
+
+                    <div class="dtr-title total-hrs-day" style="background:red;" id="IdNotSubmitted">
+                        <label style="font-weight: 600; color: white;"> Not Submitted </label>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+        <input type="text" class="input_box_table" id="txtArray" name="txtArray" hidden />
+        <input type="text" class="input_box_table" id="txtActiveDate" name="txtActiveDate" hidden />
+        <input type="text" class="input_box_table" id="txtActiveHrsId" name="txtActiveHrsId" hidden />
+    </div>-->
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-primary">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Task Details  </h3>
+                </div>
+                <div class="panel-body table-responsive">
+                    <input type="hidden" id="hiddenEditRowId" value="">
+                    <table id="task_table" class="table table-striped table-bordered nowrap" width="100%" style="padding:10px;">
+                        <thead>
+                            <tr>
+                                <th>Internal Order</th>
+                                <th>Activity Type</th>
+                                <th width="15%">IO Code Description</th>
+                                <th width="15%">Activity Description</th>
+                                <th width="15%">Remarks</th>
+                                <th>Hours </th>
+                                <th>Action</th>
+                                <th hidden>IsSubmitted</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lstData">
+                        </tbody>
+                        <tfoot>
+                            <tr>
+
+                                <td>
+                                    <div class="input-group bootstrap-timepicker" style="display: flex;cursor:pointer;">
+                                        <input type="text" class="search_IO input_box_table" id="txtIO" readonly style="cursor:pointer;" title="Search Internal Order " />
+                                        <i class="glyphicon glyphicon-search searchImg search_IO" aria-hidden="true"></i>
+
+                                    </div>
+
+                                    <input type="text" class="search_IO input_box_table display-none" id="txtOrderType" readonly />
+                                    <input type="text" class="search_IO input_box_table display-none" id="txtCoArea" readonly />
+                                </td>
+                                <td>
+                                    <select class="activity-type" name="txtActivityType" id="txtActivityType">
+                                        <option selected="selected" value="">Select</option>
+                                        <option value="TSGCPR">TSGCPR</option>
+                                        <option value="TSGSTA">TSGSTA</option>
+                                    </select>
+                                </td>
+                                <td>
+
+                                    <div class="input-group bootstrap-timepicker" style="display: flex; cursor: pointer;" title="Search Internal Order">
+                                        <input type="text" class="search_IO input_box_table" id="txtIODesc" readonly style="cursor:pointer;" />
+                                        <i class="glyphicon glyphicon-search searchImg search_IO" aria-hidden="true"></i>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <textarea type="text" value="" class="input_box_table" id="txtActivityDesc" style="text-align:start;">
+                                    </textarea>
+                                </td>
+                                <td>
+                                    <textarea type="text" value="" id="txtRemark" class="input_box_table" style="text-align: start;">
+                                    </textarea>
+                                </td>
+
+                                <td><input type="text" class="input_box_table" id="txtHrs" title="Please enter numbers only" onkeypress="validateInputRecalculateTotal(this)" /></td>
+                                @*<td><input type="text" class="input_box_table" id="txtHrs"  /></td>*@
+                                <td><input class="primary-btn" type="button" id="btnAdd" value="Add" formaction='@Url.Action("AddData", "Home")' /></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="row" style="padding:15px;">
+                    <input class="primary-btn-right" type="button" id="button" value="Submit" onclick="checkValidation();" />
+                    <input class="primary-btn-right btn-success" type="button" id="button" value="Save / Withdraw" onclick="checkValidationSave();" />
+                    <input class="primary-btn-right btn-info" type="button" id="carryForwardButton" value="Carry Forward IO Code" />
+                    @*<button id="btnCarryForward" class="dangor-btn" onclick="carryForwardData()">Carry Forward</button>*@
+                    @*<button id="carryForwardButton">Carry Forward</button>*@
+                    <input hidden type="text" id="datepickerInput" readonly>
+
+                    <div class="dtr-title total-hrs-day">
+                        <label style="font-weight:600;"> Total Selected Day Hours : &nbsp; </label>
+                        <label style="font-weight:600;" id="TotalHrsDay"> 00.00</label>
+                    </div>
+
+
+                    <div class="dtr-title total-hrs-day" style="background:green;" id="IdSubmitted">
+                        <label style="font-weight:600;color:white;"> Submitted </label>
+                    </div>
+
+                    <div class="dtr-title total-hrs-day" style="background:red;" id="IdNotSubmitted">
+                        <label style="font-weight: 600; color: white;"> Not Submitted </label>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+        <input type="text" class="input_box_table" id="txtArray" name="txtArray" hidden />
+        <input type="text" class="input_box_table" id="txtActiveDate" name="txtActiveDate" hidden />
+        <input type="text" class="input_box_table" id="txtActiveHrsId" name="txtActiveHrsId" hidden />
+    </div>
+
+    @Html.Partial("_PartialSearchDialog")
+
+</div> <!-- container -->
+
+
+
+<script type="text/javascript">
+
+    var _user = @Html.Raw(Json.Encode(_userInfo));
+
+      var models = @Html.Raw(Json.Encode(Model));
+
+    $(document).ready(function () {
+
+        $('#task_table').DataTable({
+            responsive: false,
+            //columnDefs: [{ width: 50, targets: 0 }, { width: 38, targets: 1 }, { width: 70, targets: 2 }
+            //    , { width: 70, targets: 3 }, { width: 70, targets: 4 }, { width: 33, targets: 5 },
+            //    { width: 33, targets: 6 }, { width: 20, targets: 7 }, { width: 22, targets: 8 }
+            //],
+            searching: false,
+            paging: false,
+            ordering: false,
+            info: false
+        });
+
+        OnSelectionCheck();
+
+        $("#FromDate").datepicker({
+            dateFormat: 'dd-M-yy',
+            changeYear: true,
+            changeMonth: true,
+            maxDate: 0,
+            firstDay: 1,
+            onSelect: function (e) {
+                OnSelectionCheck(e);
+            }
+        });
+
+
+        $("#datepicker").datepicker({
+            dateFormat: 'dd-M-yy',
+            changeYear: true,
+            changeMonth: true,
+            maxDate: 0,
+            firstDay: 1,
+            onSelect: function (e) {
+                OnSelectionCheck(e);
+            }
+        });
+
+
+        $("#divMon").click(function () {
+            debugger;
+            $(".day-panel").removeClass("panel-active");
+            $("#divMon").addClass("panel-active");
+            $("#txtActiveDate").val($("#dateMon").text());
+            $("#txtActiveHrsId").val("valMon");
+            GetAllData();
+        });
+
+        $("#divTue").click(function () {
+            debugger;
+            $(".day-panel").removeClass("panel-active");
+            $("#divTue").addClass("panel-active");
+            $("#txtActiveDate").val($("#dateTue").text());
+            $("#txtActiveHrsId").val("valTue");
+            GetAllData();
+        });
+
+        $("#divWed").click(function () {
+            $(".day-panel").removeClass("panel-active");
+            $("#divWed").addClass("panel-active");
+            $("#txtActiveDate").val($("#dateWed").text());
+            $("#txtActiveHrsId").val("valWed");
+            GetAllData();
+        });
+
+        $("#divThu").click(function () {
+            $(".day-panel").removeClass("panel-active");
+            $("#divThu").addClass("panel-active");
+            $("#txtActiveDate").val($("#dateThu").text());
+            $("#txtActiveHrsId").val("valThu");
+            GetAllData();
+        });
+
+        $("#divFri").click(function () {
+            $(".day-panel").removeClass("panel-active");
+            $("#divFri").addClass("panel-active");
+            $("#txtActiveDate").val($("#dateFri").text());
+            $("#txtActiveHrsId").val("valFri");
+            GetAllData();
+        });
+
+        $("#divSat").click(function () {
+            $(".day-panel").removeClass("panel-active");
+            $("#divSat").addClass("panel-active");
+            $("#txtActiveDate").val($("#dateSat").text());
+            $("#txtActiveHrsId").val("valSat");
+            GetAllData();
+        });
+
+        $("#divSun").click(function () {
+            $(".day-panel").removeClass("panel-active");
+            $("#divSun").addClass("panel-active");
+            $("#txtActiveDate").val($("#dateSun").text());
+            $("#txtActiveHrsId").val("valSun");
+            GetAllData();
+        });
+       
+
+        //$(function () {
+        //    $("#datepickerInput").datepicker();
+        //});
+
+        //$("#datepickerInput").datepicker({
+        //    dateFormat: "m/d/yy", // Set the date format
+        //    onSelect: function (dateText, inst) {
+        //        // Format the selected date
+        //        var formattedDate = formatDate(dateText);
+
+        //        // Set the formatted date to the input field
+        //        $("#selectedDate").val(formattedDate);
+
+        //        // Hide the datepicker
+        //        $(this).datepicker("hide");
+
+        //        // Call your function with the formatted date
+        //        GetDataForSelectedDate(formattedDate);
+        //    }
+        //});
+
+        $(function () {
+            $("#datepickerInput").datepicker({
+                dateFormat: "m/d/yy",
+                minDate: "-1w", // Set the minimum date to 2 weeks ago
+                maxDate: 0,     // Set the maximum date to the current date
+                onSelect: function (dateText, inst) {
+                    // Format the selected date
+                    var formattedDate = formatDate(dateText);
+
+                    // Set the formatted date to the input field
+                    $("#selectedDate").val(formattedDate);
+
+                    // Hide the datepicker
+                    $(this).datepicker("hide");
+
+                    // Call your function with the formatted date
+                    GetDataForSelectedDate(formattedDate, "IdSubmitted", "IdNotSubmitted");
+
+                }
+            });
+        });
+
+
+        // Event handler for the "Carry Forward" button
+        $("#carryForwardButton").click(function () {
+            // Trigger a click on the datepicker input to open the datepicker
+            $("#datepickerInput").datepicker("show");
+        });
+
+        var rowIndex = 0;
+
+        $("body").on("click", "#btnAdd", function () {
+
+            debugger;
+            //Reference the Name and Country TextBoxes.
+            var txtIO = $("#txtIO");
+            var txtActivityType = $("#txtActivityType");
+            var txtIODesc = $("#txtIODesc");
+            var txtActivityDesc = $("#txtActivityDesc");
+            var txtRemark = $("#txtRemark");
+            var txtHrs = $("#txtHrs");
+
+
+            if (!txtIO.val() || !txtActivityType.val() || !txtIODesc.val() || !txtActivityDesc.val() || !txtHrs.val()) {
+                toastr.warning("Please fill in all fields", "Time Booking System");
+                return false;
+            }
+            //Get the reference of the Table's TBODY element.
+
+            if (!txtIO.val()) {
+                toastr.warning("Please enter Internal Order", "Time Booking System");
+                return false;
+            }
+
+            if (!txtActivityType.val()) {
+                toastr.warning("Please select Activity Type", "Time Booking System");
+                return false;
+            }
+            if (!txtIODesc.val()) {
+                toastr.warning("Please enter Internal Order", "Time Booking System");
+                return false;
+            }
+
+            if (!txtActivityDesc.val()) {
+                toastr.warning("Please enter Activity Description", "Time Booking System");
+                return false;
+            }
+
+            if (!txtHrs.val()) {
+                toastr.warning("Please enter hours", "Time Booking System");
+                return false;
+            }
+
+            var tBody = $("#task_table > TBODY")[0];
+          //  var rowId = 'row_' + new Date().getTime();
+            var row = tBody.insertRow(-1);
+
+            //row.setAttribute('data-row-index', rowIndex);
+            row.setAttribute('data-row-id', 'row_' + new Date().getTime());
+            row.setAttribute('data-editable', 'true');
+            row.setAttribute('data-row-index', rowIndex);
+
+
+            var cell = $(row.insertCell(-1));
+         //  cell.html('<input type="text" class="editable-cell" value="' + txtIO.val() + '">');
+            cell.html('<div class="input-group bootstrap-timepicker" style="display: flex;cursor:pointer;">' +
+                '<input type="text" class="search_IO input_box_table" value="' + txtIO.val() + '" readonly style="cursor:pointer;" title="Search Internal Order " />' +
+                '<i class="glyphicon glyphicon-search searchImg search_IO" aria-hidden="true" onclick="openInternalOrderPopup(this);"></i>' +
+                '</div>' +
+                '<input type="text" class="search_IO input_box_table display-none" id="txtOrderType" readonly />' +
+                '<input type="text" class="search_IO input_box_table display-none" id="txtCoArea" readonly />');
+
+
+            // Add ActivityType cell.
+            //cell = $(row.insertCell(-1));
+            //cell.html('<input type="text" class="editable-cell" value="' + txtActivityType.val() + '">');
+            cell = $(row.insertCell(-1));
+            var activityTypes = ['Select', 'TSGCPR', 'TSGSTA'];
+            var dropdownOptions = '<select class="editable-cell">';
+            for (var i = 0; i < activityTypes.length; i++) {
+                if (txtActivityType.val() === activityTypes[i]) {
+                    dropdownOptions += '<option selected="selected" value="' + activityTypes[i] + '">' + activityTypes[i] + '</option>';
+                } else {
+                    dropdownOptions += '<option value="' + activityTypes[i] + '">' + activityTypes[i] + '</option>';
+                }
+            }
+            dropdownOptions += '</select>';
+            cell.html(dropdownOptions);
+            // Add IODesc cell.
+            cell = $(row.insertCell(-1));
+           // cell.html('<input type="text" class="editable-cell" value="' + txtIODesc.val() + '">');
+            cell.html('<div class="input-group bootstrap-timepicker" style="display: flex;cursor:pointer;">' +
+                '<input type="text" class="IODesc input_box_table" value="' + txtIODesc.val() + '" readonly style="cursor:pointer;" title="Search Internal Order " />' +
+                '<i class="glyphicon glyphicon-search searchImg search_IO" aria-hidden="true" onclick="openInternalOrderPopup(this);"></i>' +
+                '</div>')
+
+            // Add ActivityDesc cell.
+            cell = $(row.insertCell(-1));
+            cell.html('<textarea class="editable-cell input_box_table" style="text-align:start;">' + txtActivityDesc.val() + '</textarea>');
+
+            // Add Remark cell.
+            cell = $(row.insertCell(-1));
+            cell.html('<textarea class="editable-cell input_box_table" style="text-align:start;">' + txtRemark.val() + '</textarea>');
+
+            // Add Hrs cell.
+            cell = $(row.insertCell(-1));
+            cell.html('<input type="text" class="editable-cell" value="' + txtHrs.val() + '" onkeypress="validateInputRecalculateTotal(this)">');
+
+            // Set the currentRow variable to the newly added row
+            //currentRow = row;
+
+            rowIndex++;
+
+            //Add Button cell.
+            cell = $(row.insertCell(-1));
+            var btnRemove = $("<input />");
+            btnRemove.attr("type", "button");
+            btnRemove.attr("class", "dangor-btn");
+            btnRemove.attr("onclick", "RemoveTableRow(this);");
+            btnRemove.val("Remove");
+            cell.append(btnRemove);
+
+              //Clear the TextBoxes.
+            txtIO.val("");
+            txtActivityType.val("");
+            txtIODesc.val("");
+            txtHrs.val("");
+            txtActivityDesc.val("");
+            txtRemark.val("");
+            SetTotalDayHrs();
+
+        });
+
+        $("body").on("click", ".search_IO", function () {
+
+            openInternalOrderPopup(this);
+        });
+
+        $("#txtHrs").on("keypress", function (e) {
+            debugger;
+            recalculateTotal();
+        });
+
+        $('#editModal').on('input', 'input', function () {
+            recalculateTotal();
+        });
+
+        //$("body").on("click", "#txtHrs", function () {
+        //    recalculateTotal();
+        //});
+
+
+        $("body").on("click", "#task_table tbody tr", function () {
+            EditTableRow(this);
+        });
+
+        $(".search_IO").on("click", function () {
+            // Find the closest editable row to the clicked search button
+            var editableRow = $(this).closest("tr.editable-row");
+
+            // Check if an editable row is found
+            if (editableRow.length > 0) {
+                // Get the ID of the editable row
+                var editableRowId = editableRow.attr('id');
+                console.log('Clicked Editable Row ID:', editableRowId);
+
+                // Add the rest of your search button click logic here
+                // You can use editableRowId as needed
+            } else {
+                console.log('No Editable Row Found');
+            }
+        });
+
+        $("#txtActivityDesc").val('');
+        $("#txtRemark").val('');
+    });
+
+    //function carryForwardData() {
+    //    debugger;
+    //    // Optionally, you can carry forward data for the next day (e.g., Tuesday)
+    //    $(".day-panel").removeClass("panel-active");
+    //    $("#divTue").addClass("panel-active");
+    //    $("#txtActiveDate").val($("#dateTue").text());
+    //    $("#txtActiveHrsId").val("valTue");
+
+    //    var activeDate = $("#txtActiveDate").val();
+    //    var oneDayBefore = calculateOneDayBefore(activeDate);
+
+    //    $("#txtActiveDate").val(oneDayBefore);
+    //    $("#txtActiveHrsId").val("valTue");
+
+    //    GetAllData(oneDayBefore);
+    //}
+    //function carryForwardData() {
+    //    debugger;
+    //    $(".day-panel").removeClass("panel-active");
+
+    //    // Get the active date
+    //    var activeDate = $("#txtActiveDate").val();
+
+    //    // Calculate the date for the previous day based on the current day
+    //    var oneDayBefore;
+    //    var activeHrsId;
+
+    //    if (isTuesday(activeDate)) {
+    //        // If the current day is Tuesday, carry forward from Monday to Tuesday
+    //        $("#divTue").addClass("panel-active");
+    //        oneDayBefore = calculatePreviousMonday(activeDate);
+    //        activeHrsId = "valTue";
+    //    } else if (isWednesday(activeDate)) {
+    //        // If the current day is Wednesday, carry forward from Tuesday to Wednesday
+    //        $("#divWed").addClass("panel-active");
+    //        oneDayBefore = calculatePreviousTuesday(activeDate);
+    //        activeHrsId = "valWed";
+    //    } else if (isThursday(activeDate)) {
+    //        // If the current day is Thursday, carry forward from Wednesday to Thursday
+    //        $("#divThu").addClass("panel-active");
+    //        oneDayBefore = calculatePreviousWednesday(activeDate);
+    //        activeHrsId = "valThu";
+    //    } else if (isFriday(activeDate)) {
+    //        // If the current day is Friday, carry forward from Thursday to Friday
+    //        $("#divFri").addClass("panel-active");
+    //        oneDayBefore = calculatePreviousThursday(activeDate);
+    //        activeHrsId = "valFri";
+    //    }
+
+    //    // Set the active date and corresponding data for the next day
+    //    $("#txtActiveDate").val(oneDayBefore);
+    //    $("#txtActiveHrsId").val(activeHrsId);
+
+    //    // Optionally, you may want to retrieve and set data from the previous day
+    //    GetAllData(oneDayBefore);
+    //}
+
+
+
+
+
+    // Function to format the date (you may need a library like Moment.js)
+
+
+
+    function EditTableRow(row) {
+        // Get the row ID from the custom attribute
+        var rowId = $(row).attr('data-row-id');
+
+        // Log or process the row ID as needed
+        console.log("Editing row with ID: " + rowId);
+
+        // Access other elements in the row if necessary
+        var txtIOValue = $("#txtIO", row).val();
+        var txtActivityTypeValue = $("#txtActivityType", row).val();
+        // ... (access other elements)
+
+        // Perform editing actions based on the row ID and values
+    }
+    function enableEditing(row) {
+        row.find('.editable-cell[name="InternalOrder"]').prop('readonly', false);
+    }
+
+    // Function to disable editing for a row
+    function disableEditing(row) {
+        row.find('.editable-cell').prop('readonly', true);
+    }
+
+    function RemoveTableRow(button, Id) {
+        //Determine the reference of the Row using the Button.
+        var row = $(button).closest("TR");
+        //   var name = $("TD", row).eq(0).html();
+        if (confirm("Do you want to remove?")) {
+            //Get the reference of the Table.
+            var table = $("#task_table")[0];
+            //Delete the Table row using it's Index.
+            table.deleteRow(row[0].rowIndex);
+
+            SetTotalDayHrs();
+
+            //if (Id != 0) {
+            //    DeleteTimesheetRecord(Id);
+            //}
+        }
+    };
+   
+
+    //function validateInput(input) {
+    //    // Remove non-numeric characters except for dot (.)
+    //    input.value = input.value.replace(/[^0-9.]/g, '');
+
+    //    // Ensure only one dot (decimal point) is allowed
+    //    if ((input.value.match(/\./g) || []).length > 1) {
+    //        input.value = input.value.replace(/\.+$/, '');
+    //    }
+    //}
+
+
+    let keyPressCount = 0;
+    function validateInputRecalculateTotal(inputElement) {
+
+        debugger;
+        inputElement.value = inputElement.value.replace(/[^0-9.]/g, '');
+
+        // Ensure only one dot (decimal point) is allowed
+        if ((inputElement.value.match(/\./g) || []).length > 1) {
+            inputElement.value = inputElement.value.replace(/\.+$/, '');
+        }
+
+        // Increment keyPressCount and check if it's reached 2
+        keyPressCount++;
+        if (keyPressCount === 2) {
+            // Reset the keyPressCount for the next input
+            keyPressCount = 0;
+
+            // Recalculate total function (replace this with your actual logic)
+            recalculateTotal();
+        }
+    }
+
+    document.addEventListener('keypress', function (event) {
+        // Assuming inputElement is the target input element
+        let inputElement = document.getElementById('txtHrs'); // replace 'yourInputElementId' with the actual ID
+
+        // Call the validation function on each keypress
+        validateInputRecalculateTotal(inputElement);
+    });
+
+
+    //function setValueFoot(Order, CO_Area, Order_Type, Description) {
+    //    debugger;
+    //    $("#txtIO").val(Order);
+    //    $("#txtOrderType").val(Order_Type);
+    //    $("#txtCoArea").val(CO_Area);
+    //    $("#txtIODesc").val(Description);
+    //    CloseDialog();
+    //}
+
+    function formatDate(inputDate) {
+        // Parse the input date string
+        var parts = inputDate.split('/');
+        var date = new Date(parts[2], parts[0] - 1, parts[1]);
+
+        // Define months as an array for converting month number to month name
+        var months = [
+            'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+            'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+        ];
+
+        // Format the date in the desired format
+        var formattedDate = date.getDate() + '-' + months[date.getMonth()] + '-' + date.getFullYear();
+
+        return formattedDate;
+    }
+
+    function GetDataForSelectedDate(selectedDate, idSubmitted, idNotSubmitted) {
+    debugger;
+    $.ajax({
+        type: 'POST',
+        url: "@Url.Action("GetTimeSheetCarryForward", "Home")",
+        datatype: "json",
+        data: { _Date: selectedDate },
+        success: function (data) {
+            $("#lstData").html(data);
+           SetTotalDayHrs();
+            GetTotalHrsData();
+            debugger;
+            // Logic for updating the submitted status labels based on the received data
+            if(data && data.IsSubmited === "true") {
+                // Both elements are hidden when data is submitted
+                $("#" + idSubmitted).hide();
+                $("#" + idNotSubmitted).hide();
+            } else {
+                // Show or hide elements based on submission status
+                $("#" + idSubmitted).hide();
+                $("#" + idNotSubmitted).hide();
+                   }
+         
+        },
+    });
+    }
+
+
+    function setValueFoot(Order, CO_Area, Order_Type, Description) {
+        debugger;
+        var lastEditableRow;
+       // var rowDataId = $("#hiddenEditRowId").val();
+        var rowDataId = $.trim($("#hiddenEditRowId").val());
+
+        // Select the specific <tr> element with the given data-row-id
+
+        if (rowDataId) {
+            lastEditableRow= $('tr[data-row-id="' + rowDataId + '"]');
+        } else {
+            // Check if there is any editable row
+            lastEditableRow = $("#task_table > tbody > tr.editable-row:last");
+        }
+
+        if (rowDataId) {
+            // If an editable row is found, update its values
+            lastEditableRow.find(".search_IO").val(Order);
+            lastEditableRow.find(".IODesc").val(Description);
+
+            // Get the ID of the editable row
+            var editableRowId = lastEditableRow.attr('id');
+            console.log('Editable Row ID:', editableRowId);
+            CloseDialog();
+        } else {
+            $("#txtIO").val(Order);
+            $("#txtOrderType").val(Order_Type);
+            $("#txtCoArea").val(CO_Area);
+            $("#txtIODesc").val(Description);
+            CloseDialog();
+        }
+    }
+
+
+    $(function () {
+        $(".search_IO").click(function () { DisplaySearchDialog(); });
+    });
+
+    function DisplaySearchDialog() {
+        $("#divSearchIODialog").dialog({
+            height: 550,
+            width: 700,
+            modal: true,
+            title: "Advanced Search"
+        });
+    }
+
+    function CloseDialog() {
+        $("#divSearchIODialog").dialog("close");
+    }
+
+
+    function checkValidation() {
+        debugger;
+
+        var rowCount = $('#task_table >tbody >tr').length;
+
+        if (rowCount <= 0) {
+            toastr.warning("Please add record first.", "Time Booking System");
+            return false;
+        }
+
+        var totalHrs = 0.0;
+        $("#task_table > tbody > tr").each(function () {
+            totalHrs += parseFloat($(this).find('td').eq(5).find('input').val()) || 0;
+        });
+
+        if (_user.DomainID == '32994' || _user.DomainID == '38400' || _user.DomainID == '41387' || _user.DomainID == '37639') {
+            if (totalHrs < 8) {
+                toastr.warning("Total Working Hours should not be less than 8 Hrs", "Time Booking System");
+                return false;
+            } else if (totalHrs < 8) {
+                toastr.warning("Total Working Hours should not be less than 8 Hrs", "Time Booking System");
+                return false;
+            }
+        } else {
+            if (totalHrs < 8.5) {
+                toastr.warning("Total Working Hours should not be less than 8.5 Hrs", "Time Booking System");
+                return false;
+            }
+        }
+        if (totalHrs > 24) {
+            toastr.warning("Total Working Hours exceeding for " + ("#txtActiveDate").val(), "Time Booking System");
+            return false;
+        }
+
+        //if (totalHrs > 8.5) {
+
+        //    if (!confirm("No. of hours exceeding 8.5 hours. Do you still want to submit ?")) {
+        //        return false;
+        //    }
+        //}
+
+        if (_user.DomainID == '32994' || _user.DomainID == '38400' || _user.DomainID == '41387' || _user.DomainID == '37639') {
+            if (totalHrs > 8.5) {
+                if (!confirm("No. of hours exceeding 8.5 hours. Do you still want to submit?")) {
+                    return false;
+                }
+            } else if (totalHrs > 8) {
+                if (!confirm("No. of hours exceeding 8 hours. Do you still want to submit?")) {
+                    return false;
+                }
+            }
+        }
+
+        var _TableData = [];
+        var _activeDate = $("#txtActiveDate").val();
+
+        $("#task_table > tbody > tr").each(function () {
+
+            var rowId = $(this).data('row-id');
+
+                var orderId = $(this).find('td').eq(0).find('input').val();
+                var activityType = $(this).find('td').eq(1).find('select').val();
+                var orderDescription = $(this).find('td').eq(2).find('input').val();
+                var activityDescription = $(this).find('td').eq(3).find('textarea').val();
+                var remark = $(this).find('td').eq(4).find('textarea').val();
+                var hrs = $(this).find('td').eq(5).find('input').val();
+
+                _TableData.push({
+                    UserId: _user.userId,
+                    EmpCode: _user.DomainID,
+                    OrderId: orderId,
+                    ActivityType: activityType,
+                    OrderDescription: orderDescription,
+                    ActivityDescription: activityDescription,
+                    Remark: remark,
+                    Hrs: hrs,
+                    Date: _activeDate,
+                    RowId: rowId,  // Include the data-row-id in your data
+                    // Add more as needed...
+                });
+            });
+        if (_TableData.length > 0) {
+            // Access the data of the last row
+            var lastRowData = _TableData[_TableData.length - 1];
+            console.log("Last row data:", lastRowData);
+        } else {
+            console.log("No rows available.");
+        }
+
+            $("#txtArray").val(JSON.stringify(_TableData));
+
+            SubmitTimeSheet();
+        }
+
+
+    function SubmitTimeSheet() {
+        var _txtArray = $("#txtArray").val();
+        var __Date = $("#txtActiveDate").val();
+	   $.ajax({
+	   		json: 'POST',
+	   		url: "@Url.Action("SubmitTimeSheet", "Home")",
+           datatype: "json",
+           data: { JSONData: _txtArray, _Date: __Date },
+	   		async: false,
+           success: function (data) {
+               var msg = data.Msg;
+               var IsSuccess = data.IsSuccess;
+
+               if (IsSuccess) {
+                   toastr.success(msg, "Time Booking System");
+               } else {
+                   toastr.warning(msg, "Time Booking System");
+               }
+               GetAllData();
+           }
+       });
+    }
+
+    function checkValidationSave() {
+        debugger;
+        var rowCount = $('#task_table >tbody >tr').length;
+
+        if (rowCount <= 0) {
+            toastr.warning("Please add record first.", "Time Booking System");
+            return false;
+        }
+
+        var _TableData = [];
+        var _activeDate = $("#txtActiveDate").val();
+
+
+        //$("#task_table > tbody > tr").each(function () {
+        //    debugger;
+        //    var rowId = $(this).data('row-id');
+        //    var orderId = $(this).find('td').eq(0).find('input').val();
+        //    var activityType = $(this).find('td').eq(1).find('select').val();
+        //    var orderDescription = $(this).find('td').eq(2).find('input').val();
+        //    var activityDescription = $(this).find('td').eq(3).find('textarea').val();
+        //    var remark = $(this).find('td').eq(4).find('textarea').val();
+        //    var hrs = $(this).find('td').eq(5).find('input').val();
+
+
+
+        //        _TableData.push({
+        //          UserId: _user.userId,
+        //          EmpCode: _user.DomainID,
+        //          OrderId: orderId,
+        //          ActivityType: activityType,
+        //          OrderDescription: orderDescription,
+        //          ActivityDescription: activityDescription,
+        //            Remark: remark,
+        //            Hrs: hrs,
+        //          Date: _activeDate,
+        //            RowId: rowId,
+
+        //        });
+
+        //});
+
+        $("#task_table > tbody > tr").each(function () {
+            debugger;
+            var rowId = $(this).data('row-id');
+            var orderId = $(this).find('td').eq(0).find('input').val();
+            var activityType = $(this).find('td').eq(1).find('select').val();
+            var orderDescription = $(this).find('td').eq(2).find('input').val();
+            var activityDescription = $(this).find('td').eq(3).find('textarea').val();
+            var remark = $(this).find('td').eq(4).find('textarea').val();
+            var hrs = $(this).find('td').eq(5).find('input').val();
+
+            // Check if activityDescription or hrs is empty
+            if (!activityDescription || !hrs) {
+                toastr.warning("Please add Activity Description and Hrs" , "Time Booking System");
+                return false;
+            }
+                _TableData.push({
+                    UserId: _user.userId,
+                    EmpCode: _user.DomainID,
+                    OrderId: orderId,
+                    ActivityType: activityType,
+                    OrderDescription: orderDescription,
+                    ActivityDescription: activityDescription,
+                    Remark: remark,
+                    Hrs: hrs,
+                    Date: _activeDate,
+                    RowId: rowId,
+                });
+        });
+
+
+        if (_TableData.length > 0) {
+            // Access the data of the last row
+            var lastRowData = _TableData[_TableData.length - 1];
+            console.log("Last row data:", lastRowData);
+        } else {
+            console.log("No rows available.");
+        }
+       // $("#txtArray").val(_TableData);
+        $("#txtArray").val(JSON.stringify(_TableData));
+
+        if ($("#txtArray").val() != '[]') {
+            SaveTimeSheet();
+        } //else {
+        //    toastr.warning("No Change found in Data!", "Time Booking System");
+        //}
+    }
+
+
+    function SaveTimeSheet() {
+        debugger;
+        var _txtArray = $("#txtArray").val();
+        var _activeDate = $("#txtActiveDate").val();
+	   $.ajax({
+	   		json: 'POST',
+	   		url: "@Url.Action("SaveTimeSheet", "Home")",
+           datatype: "json",
+           data: { JSONData: _txtArray, activeDate: _activeDate },
+           contentType: "application/json; charset=utf-8",
+	   		/*async: false,*/
+           success: function (data) {
+               var msg = data.Msg;
+               var IsSuccess = data.IsSuccess;
+               if (IsSuccess) {
+                   toastr.success(msg, "Time Booking System");
+               } else {
+                   toastr.warning(msg, "Time Booking System");
+               }
+               GetAllData();
+           }
+       });
+	}
+
+    function DeleteTimesheetRecord(_Id) {
+       var __Date = $("#txtActiveDate").val();
+	   $.ajax({
+	   		json: 'POST',
+	   		url: "@Url.Action("DeleteTimesheetRecord", "Home")",
+           datatype: "json",
+           data: { Id: _Id },
+	   		async: false,
+           success: function (data) {
+               var msg = data.Msg;
+               var IsSuccess = data.IsSuccess;
+               if (IsSuccess) {
+                   toastr.success(msg, "Time Booking System");
+               } else {
+                   toastr.warning(msg, "Time Booking System");
+               }
+               GetAllData();
+           }
+       });
+
+	}
+
+    function GetAllData() {
+        debugger;
+        var __Date = $("#txtActiveDate").val();
+
+	   $.ajax({
+	   		json: 'POST',
+	   		url: "@Url.Action("GetTimeSheet", "Home")",
+           datatype: "json",
+           data: { _Date: __Date },
+	   		async: false,
+           success: function (data) {
+               $("#lstData").html(data);
+               SetTotalDayHrs();
+               GetTotalHrsData();
+           }
+       });
+    }
+
+
+    function openInternalOrderPopup(clickedElement) {
+        debugger;
+
+        var tableLength = $('#task_table tbody tr').length;
+
+        if (tableLength > 0) {
+            var $parentRow = $(clickedElement).closest('tr'); // Find the closest parent table row
+
+            if ($parentRow.length > 0) {
+                var rowDataId = $parentRow.data('row-id');
+                $("#hiddenEditRowId").val(rowDataId);
+            }
+        }
+        else {
+            $("#hiddenEditRowId").val('');
+        }
+
+        // Open the search dialog
+        $("#divSearchIODialog").dialog({
+            height: 550,
+            width: 700,
+            modal: true,
+            title: "Advanced Search",
+        });
+    }
+
+    //function SetTotalDayHrs() {
+    //    debugger;
+    //    var totalHrs = 0.0;
+    //    $("#task_table > tbody > tr").each(function () {
+    //        totalHrs = totalHrs + parseFloat($(this).find('td').eq(5).text());
+    //    });
+    //    $("#TotalHrsDay").text(totalHrs.toFixed(2));
+
+    //    if (totalHrs < 8.5) {
+    //        $('.total-hrs-day').css('color', 'red');
+    //    } else if (totalHrs == 8.5) {
+    //        $('.total-hrs-day').css('color', 'green');
+    //    } else {
+    //        $('.total-hrs-day').css('color', 'black');
+    //    }
+    //}
+
+    //function SetTotalDayHrs() {
+    //    debugger;
+    //    var totalHrs = 0.0;
+
+    //    $("#task_table > tbody > tr").each(function () {
+    //        // Iterate through each editable cell with the class 'editable-cell'
+    //        var hrsCell = $(this).find('td').eq(5); // Select the 5th td (hours) in each row
+    //        totalHrs += parseFloat(hrsCell.text()) || 0;
+    //    });
+
+    //    $("#TotalHrsDay").text(totalHrs.toFixed(2));
+
+    //    if (totalHrs < 8.5) {
+    //        $('.total-hrs-day').css('color', 'red');
+    //    } else if (totalHrs === 8.5) {
+    //        $('.total-hrs-day').css('color', 'green');
+    //    } else {
+    //        $('.total-hrs-day').css('color', 'black');
+    //    }
+    //}
+
+    //function SetTotalDayHrs() {
+    //    // Initial calculation of total hours
+    //    recalculateTotal();
+
+    //    // Use the input event on input elements with the class 'editable-cell'
+    //    $("#task_table").on('input', '.editable-cell input', function () {
+    //        recalculateTotal();
+    //    });
+
+    //    $("#txtHrs").on('click', function () {
+    //        recalculateTotal();
+    //    });
+
+    //}
+
+    function SetTotalDayHrs() {
+        // Initial calculation of total hours
+        recalculateTotal();
+
+        // Use the input event on input elements with the class 'editable-cell'
+        $("#task_table").on('input', '.editable-cell input', function () {
+            recalculateTotal();
+        });
+
+        $("#txtHrs").on('input', function () {
+            recalculateTotal();
+        });
+
+    }
+
+    //function recalculateTotal() {
+    //    var totalHrs = 0.0;
+
+    //    $("#task_table > tbody > tr").each(function () {
+    //        totalHrs += parseFloat($(this).find('td').eq(5).find('input').val()) || 0;
+    //    });
+
+    //    displayTotal(totalHrs);
+    //}
+
+    function recalculateTotal() {
+        var totalHrs = 0.0;
+
+        $("#task_table > tbody > tr").each(function () {
+            var inputVal = parseFloat($(this).find('td').eq(5).find('input').val()) || 0;
+            console.log("Input Value:", inputVal);
+            totalHrs += inputVal;
+        });
+
+        console.log("Total Hours:", totalHrs);
+        displayTotal(totalHrs);
+    }
+
+    function displayTotal(totalHrs) {
+        $("#TotalHrsDay").text(totalHrs.toFixed(2));
+
+        var userDomainID = _user.DomainID;
+
+        if (userDomainID === '32994' || userDomainID === '38400' || userDomainID === '41387' || userDomainID === '37639') {
+            if (totalHrs < 8) {
+                // Apply styles for specific domain IDs with total hours less than 8
+                $('.total-hrs-day').css('color', 'red');
+            } else if (totalHrs === 8) {
+                // Apply styles for specific domain IDs with total hours equal to 8
+                $('.total-hrs-day').css('color', 'green');
+            } else {
+                // Apply styles for specific domain IDs with total hours greater than 8
+                $('.total-hrs-day').css('color', 'black');
+            }
+        } else {
+            // For other employees, apply default styles
+            if (totalHrs < 8.5) {
+                $('.total-hrs-day').css('color', 'red');
+            } else if (totalHrs === 8.5) {
+                $('.total-hrs-day').css('color', 'green');
+            } else {
+                $('.total-hrs-day').css('color', 'black');
+            }
+        }
+
+        //if (totalHrs < 8.5) {
+        //    $('.total-hrs-day').css('color', 'red');
+        //} else if (totalHrs === 8.5) {
+        //    $('.total-hrs-day').css('color', 'green');
+        //} else {
+        //    $('.total-hrs-day').css('color', 'black');
+        //}
+    }
+
+    function GetTotalHrsData() {
+        var _FromDate = $("#FromDate").val();
+        var _EndDate = $("#EndDate").val();
+        $.ajax({
+            json: 'POST',
+            url: "@Url.Action("GetTotalHrs", "Home")",
+            datatype: "json",
+            data: { DateFrom: _FromDate, DateTo: _EndDate },
+            async: false,
+            success: function (data) {
+                $("#valMon").text('0.0');
+                $("#valTue").text('0.0');
+                $("#valWed").text('0.0');
+                $("#valThu").text('0.0');
+                $("#valFri").text('0.0');
+                $("#valSat").text('0.0');
+                $("#valSun").text('0.0');
+
+                if (data) {
+                    $.each(data, function (i, currProgram) {
+
+                        switch (currProgram.Date) {
+                            case $("#dateMon").text():
+                                    $("#valMon").text(currProgram.Hrs);
+                                break;
+                            case $("#dateTue").text():
+                                    $("#valTue").text(currProgram.Hrs);
+                                break;
+                            case $("#dateWed").text():
+                                    $("#valWed").text(currProgram.Hrs);
+                                break;
+                            case $("#dateThu").text():
+                                    $("#valThu").text(currProgram.Hrs);
+                                break;
+                            case $("#dateFri").text():
+                                    $("#valFri").text(currProgram.Hrs);
+                                break;
+                            case $("#dateSat").text():
+                                    $("#valSat").text(currProgram.Hrs);
+                                break;
+                            case $("#dateSun").text():
+                                    $("#valSun").text(currProgram.Hrs);
+                                break;
+                            default:
+                            // code block
+                        }
+
+                    });
+                    TotalCal();
+                } else {
+
+                }
+            }
+        });
+    }
+
+</script>
+
+
+@*<script type="text/javascript">
+        var _user = @Html.Raw(Json.Encode(_userInfo));
+
+        $(document).ready(function () {
+
+            $('#task_table').DataTable({
+                responsive: false,
+                //columnDefs: [{ width: 50, targets: 0 }, { width: 38, targets: 1 }, { width: 70, targets: 2 }
+                //    , { width: 70, targets: 3 }, { width: 70, targets: 4 }, { width: 33, targets: 5 },
+                //    { width: 33, targets: 6 }, { width: 20, targets: 7 }, { width: 22, targets: 8 }
+                //],
+                searching: false,
+                paging: false,
+                ordering: false,
+                info: false
+            });
+
+            $('#txtStartTime').timepicker({
+               //change: CalculateHrs //Notice removed () from here
+            });
+            $('#txtEndTime').timepicker({
+               //change: CalculateHrs //Notice removed () from here
+            });
+
+            OnSelectionCheck();
+
+            $("#FromDate").datepicker({
+                dateFormat: 'dd-M-yy',
+                changeYear: true,
+                changeMonth: true,
+                maxDate: 0,
+                firstDay: 1,
+                onSelect: function (e) {
+                    OnSelectionCheck(e);
+                }
+            });
+
+            $("#divMon").click(function () {
+                $(".day-panel").removeClass("panel-active");
+                $("#divMon").addClass("panel-active");
+                $("#txtActiveDate").val($("#dateMon").text());
+                $("#txtActiveHrsId").val("valMon");
+                /*GetAllData();*/
+            });
+
+            $("#divTue").click(function () {
+                $(".day-panel").removeClass("panel-active");
+                $("#divTue").addClass("panel-active");
+                $("#txtActiveDate").val($("#dateTue").text());
+                $("#txtActiveHrsId").val("valTue");
+                //GetAllData();
+            });
+
+            $("#divWed").click(function () {
+                $(".day-panel").removeClass("panel-active");
+                $("#divWed").addClass("panel-active");
+                $("#txtActiveDate").val($("#dateWed").text());
+                $("#txtActiveHrsId").val("valWed");
+                //GetAllData();
+            });
+
+            $("#divThu").click(function () {
+                $(".day-panel").removeClass("panel-active");
+                $("#divThu").addClass("panel-active");
+                $("#txtActiveDate").val($("#dateThu").text());
+                $("#txtActiveHrsId").val("valThu");
+                //GetAllData();
+            });
+
+            $("#divFri").click(function () {
+                $(".day-panel").removeClass("panel-active");
+                $("#divFri").addClass("panel-active");
+                $("#txtActiveDate").val($("#dateFri").text());
+                $("#txtActiveHrsId").val("valFri");
+                //GetAllData();
+            });
+
+            $("#divSat").click(function () {
+                $(".day-panel").removeClass("panel-active");
+                $("#divSat").addClass("panel-active");
+                $("#txtActiveDate").val($("#dateSat").text());
+                $("#txtActiveHrsId").val("valSat");
+                GetAllData();
+            });
+
+            $("#divSun").click(function () {
+                $(".day-panel").removeClass("panel-active");
+                $("#divSun").addClass("panel-active");
+                $("#txtActiveDate").val($("#dateSun").text());
+                $("#txtActiveHrsId").val("valSun");
+                //GetAllData();
+            });
+
+            $("body").on("click", "#btnAdd", function () {
+                //Reference the Name and Country TextBoxes.
+                var txtIO = $("#txtIO");
+                var txtActivityType = $("#txtActivityType");
+                var txtIODesc = $("#txtIODesc");
+                //var txtStartTime = $("#txtStartTime");
+                //var txtEndTime = $("#txtEndTime");
+                var txtHrs = $("#txtHrs");
+                var txtActivityDesc = $("#txtActivityDesc");
+                var txtRemark = $("#txtRemark");
+
+                ////Get the reference of the Table's TBODY element.
+
+                if (!txtIO.val()) {
+                    toastr.warning("Please enter Internal Order", "Time Booking System");
+                    return false;
+                }
+
+                if (!txtActivityType.val()) {
+                    toastr.warning("Please select Activity Type", "Time Booking System");
+                    return false;
+                }
+
+                if (!txtStartTime.val()) {
+                    toastr.warning("Please enter Start Time", "Time Booking System");
+                    return false;
+                }
+
+                if (!txtEndTime.val()) {
+                    toastr.warning("Please enter End Time", "Time Booking System");
+                    return false;
+                }
+
+                if (!txtActivityDesc.val()) {
+                    toastr.warning("Please enter Activity Description", "Time Booking System");
+                    return false;
+                }
+
+                var Hrs = (new Date("1970-1-1 " + $("#txtEndTime").val()) - new Date("1970-1-1 " + $("#txtStartTime").val())) / 1000 / 60;
+                if (parseInt(Hrs) < 0) {
+                    toastr.warning("End time should be greater than Start time", "Time Booking System");
+                    $("#txtHrs").val('');
+                    return false;
+                }
+
+                if ($("#txtEndTime").val() == $("#txtStartTime").val()) {
+                    toastr.warning("Start Time and End Time should not be same.", "Time Booking System");
+                   return false;
+                }
+
+                if (!checkTimeBetween()) {
+                    toastr.warning("Select time range should not overlap time range of previous task", "Time Booking System");
+                    $("#txtHrs").val('');
+                    return false;
+                }
+
+                if (!$("#txtHrs").val()) {
+                    toastr.warning("Please select start time and end time", "Time Booking System");
+                    return false;
+                }
+
+                var tBody = $("#task_table > TBODY")[0];
+
+                //Add Row.
+                var row = tBody.insertRow(-1);
+
+                //Add Name cell.
+                var cell = $(row.insertCell(-1));
+                cell.html(txtIO.val());
+
+                //Add Country cell.
+                cell = $(row.insertCell(-1));
+                cell.html(txtActivityType.val());
+
+                //Add Country cell.
+                cell = $(row.insertCell(-1));
+                cell.html(txtIODesc.val());
+
+
+                //Add Country cell.
+                cell = $(row.insertCell(-1));
+                cell.html(txtActivityDesc.val());
+
+                //Add Country cell.
+                cell = $(row.insertCell(-1));
+                cell.html(txtRemark.val());
+
+                //Add Country cell.
+                cell = $(row.insertCell(-1));
+                cell.html(txtStartTime.val());
+
+                //Add Country cell.
+                cell = $(row.insertCell(-1));
+                cell.html(txtEndTime.val());
+
+                //Add Country cell.
+                cell = $(row.insertCell(-1));
+                cell.html(txtHrs.val());
+
+                //Add Button cell.
+                cell = $(row.insertCell(-1));
+                var btnRemove = $("<input />");
+                btnRemove.attr("type", "button");
+                btnRemove.attr("class", "dangor-btn");
+                btnRemove.attr("onclick", "RemoveTableRow(this);");
+                btnRemove.val("Remove");
+                cell.append(btnRemove);
+
+                //Clear the TextBoxes.
+                txtIO.val("");
+                txtActivityType.val("");
+                txtIODesc.val("");
+                txtHrs.val("");
+                txtEndTime.val("");
+                txtStartTime.val("");
+                txtActivityDesc.val("");
+                txtRemark.val("");
+                SetTotalDayHrs();
+
+            });
+            $("#txtActivityDesc").val('');
+            $("#txtRemark").val('');
+        });
+
+        function CalculateHrs() {
+            var Hrs = (new Date("1970-1-1 " + $("#txtEndTime").val()) - new Date("1970-1-1 " + $("#txtStartTime").val())) / 1000 / 60;
+
+            if (!$("#txtEndTime").val()) {
+                return false;
+            }
+
+            if (!$("#txtStartTime").val()) {
+                return false;
+            }
+            if (parseInt(Hrs) < 0) {
+                toastr.warning("End time should be greater than Start time", "Time Booking System");
+                $("#txtHrs").val('');
+                return false;
+            }
+            $("#txtHrs").val((Hrs / 60).toFixed(2));
+        }
+
+        function checkTimeBetween() {
+            var startTime= new Date("1970-1-1 " + $("#txtStartTime").val());
+            var endTime = new Date("1970-1-1 " + $("#txtEndTime").val());
+            var isValidTime = true;
+
+            $("#task_table > tbody > tr").each(function () {
+               // totalHrs = totalHrs + parseFloat($(this).find('td').eq(7).text());
+                var startTimeOld = new Date("1970-1-1 " + $(this).find('td').eq(5).text());
+                var endTimeOld = new Date("1970-1-1 " + $(this).find('td').eq(6).text());
+              //  startTime.getTime() > endTime.getTime()
+
+                if ((startTimeOld.getTime() < startTime.getTime() && startTime.getTime() < endTimeOld.getTime())
+                    || (startTimeOld.getTime() < endTime.getTime() && endTime.getTime() < endTimeOld.getTime())) {
+                    isValidTime = false;
+                    return false;
+                }
+            });
+            return isValidTime;
+        }
+
+        function RemoveTableRow(button,Id) {
+            //Determine the reference of the Row using the Button.
+            var row = $(button).closest("TR");
+            //   var name = $("TD", row).eq(0).html();
+            if (confirm("Do you want to remove?")) {
+                //Get the reference of the Table.
+                var table = $("#task_table")[0];
+                //Delete the Table row using it's Index.
+                table.deleteRow(row[0].rowIndex);
+
+                SetTotalDayHrs();
+
+                //if (Id != 0) {
+                //    DeleteTimesheetRecord(Id);
+                //}
+            }
+        };
+
+        function setValueFoot(Order, CO_Area, Order_Type, Description) {
+            $("#txtIO").val(Order);
+            $("#txtOrderType").val(Order_Type);
+            $("#txtCoArea").val(CO_Area);
+            $("#txtIODesc").val(Description);
+            CloseDialog();
+        }
+
+        $(function () {
+            $(".search_IO").click(function () { DisplaySearchDialog(); });
+        });
+
+        function DisplaySearchDialog() {
+            $("#divSearchIODialog").dialog({
+                height: 550,
+                width: 700,
+                modal: true,
+                title: "Advanced Search"
+            });
+        }
+
+        function CloseDialog() {
+            $("#divSearchIODialog").dialog("close");
+        }
+
+
+        function checkValidation() {
+
+            var rowCount = $('#task_table >tbody >tr').length;
+
+            if (rowCount <= 0) {
+                toastr.warning("Please add record first.", "Time Booking System");
+                return false;
+            }
+
+            var totalHrs = 0.0;
+            $("#task_table > tbody > tr").each(function () {
+                totalHrs = totalHrs + parseFloat($(this).find('td').eq(7).text());
+            });
+
+            if (totalHrs < 8.5) {
+                toastr.warning("Total Working Hours should not be less than 8.5 Hrs", "Time Booking System");
+                return false;
+            }
+
+            if (totalHrs > 24) {
+                toastr.warning("Total Working Hours exceeding for " + ("#txtActiveDate").val(), "Time Booking System");
+                return false;
+            }
+
+            if (totalHrs > 8.5) {
+                //if (!confirm("No. of hours exceeding 8.5 hours. Do you still want to submit ?")) {
+                //    return false;
+                //}
+                if (!confirm("No. of hours exceeding 8.5 hours. Do you still want to submit ?")) {
+                    return false;
+                }
+            }
+
+            var _TableData = [];
+            var _activeDate = $("#txtActiveDate").val();
+
+            $("#task_table > tbody > tr").each(function () {
+                if ($(this).find('td').eq(0).text() && $(this).find('td').eq(0).text() != "No data available in table") {
+                    _TableData.push({
+                        UserId: _user.userId,
+                        EmpCode: _user.DomainID,
+                        OrderId: $(this).find('td').eq(0).text(),
+                        ActivityType: $(this).find('td').eq(1).text(),
+                        OrderDescription: $(this).find('td').eq(2).text(),
+                        ActivityDescription: $(this).find('td').eq(3).text(),
+                        Remark: $(this).find('td').eq(4).text(),
+                        //StartTime: $(this).find('td').eq(5).text(),
+                        //EndTime: $(this).find('td').eq(6).text(),
+                        Hrs: $(this).find('td').eq(7).text(),
+                        Date: _activeDate
+                    });
+                }
+            });
+
+            $("#txtArray").val(JSON.stringify(_TableData));
+
+            SubmitTimeSheet();
+        }
+
+
+        function checkValidationSave() {
+            var rowCount = $('#task_table >tbody >tr').length;
+
+            if (rowCount <= 0) {
+                toastr.warning("Please add record first.", "Time Booking System");
+                return false;
+            }
+
+            var _TableData = [];
+            var _activeDate = $("#txtActiveDate").val();
+
+            $("#task_table > tbody > tr").each(function () {
+                if ($(this).find('td').eq(0).text() && $(this).find('td').eq(0).text() != "No data available in table") {
+                  //  var check = $(this).find('td').eq(9).text();
+                //    if ($(this).find('td').eq(9).text() == false) {
+                        _TableData.push({
+                            UserId: _user.userId,
+                            EmpCode: _user.DomainID,
+                            OrderId: $(this).find('td').eq(0).text(),
+                            ActivityType: $(this).find('td').eq(1).text(),
+                            OrderDescription: $(this).find('td').eq(2).text(),
+                            ActivityDescription: $(this).find('td').eq(3).text(),
+                            Remark: $(this).find('td').eq(4).text(),
+                            StartTime: $(this).find('td').eq(5).text(),
+                            EndTime: $(this).find('td').eq(6).text(),
+                            Hrs: $(this).find('td').eq(7).text(),
+                            Date: _activeDate
+                        });
+                   // }
+                }
+            });
+
+            $("#txtArray").val(JSON.stringify(_TableData));
+            if ($("#txtArray").val() != '[]') {
+                SaveTimeSheet();
+            } else {
+                toastr.warning("No Change found in Data!", "Time Booking System");
+            }
+        }
+
+
+        function SaveTimeSheet() {
+            var _txtArray = $("#txtArray").val();
+            var _activeDate = $("#txtActiveDate").val();
+           $.ajax({
+                json: 'POST',
+                url: "@Url.Action("SaveTimeSheet", "Home")",
+               datatype: "json",
+               data: { JSONData: _txtArray, activeDate: _activeDate },
+               contentType: "application/json; charset=utf-8",
+                /*async: false,*/
+               success: function (data) {
+                   var msg = data.Msg;
+                   var IsSuccess = data.IsSuccess;
+                   if (IsSuccess) {
+                       toastr.success(msg, "Time Booking System");
+                   } else {
+                       toastr.warning(msg, "Time Booking System");
+                   }
+                   GetAllData();
+               }
+           });
+        }
+
+
+
+        function SubmitTimeSheet() {
+            var _txtArray = $("#txtArray").val();
+            var __Date = $("#txtActiveDate").val();
+           $.ajax({
+                json: 'POST',
+                url: "@Url.Action("SubmitTimeSheet", "Home")",
+               datatype: "json",
+               data: { JSONData: _txtArray, _Date: __Date },
+                async: false,
+               success: function (data) {
+                   var msg = data.Msg;
+                   var IsSuccess = data.IsSuccess;
+
+                   if (IsSuccess) {
+                       toastr.success(msg, "Time Booking System");
+                   } else {
+                       toastr.warning(msg, "Time Booking System");
+                   }
+                   GetAllData();
+               }
+           });
+        }
+
+        function DeleteTimesheetRecord(_Id) {
+           var __Date = $("#txtActiveDate").val();
+           $.ajax({
+                json: 'POST',
+                url: "@Url.Action("DeleteTimesheetRecord", "Home")",
+               datatype: "json",
+               data: { Id: _Id },
+                async: false,
+               success: function (data) {
+                   var msg = data.Msg;
+                   var IsSuccess = data.IsSuccess;
+                   if (IsSuccess) {
+                       toastr.success(msg, "Time Booking System");
+                   } else {
+                       toastr.warning(msg, "Time Booking System");
+                   }
+                   GetAllData();
+               }
+           });
+
+        }
+
+
+        function GetAllData() {
+            var __Date = $("#txtActiveDate").val();
+           $.ajax({
+                json: 'POST',
+                url: "@Url.Action("GetTimeSheet", "Home")",
+               datatype: "json",
+               data: { _Date: __Date },
+                async: false,
+               success: function (data) {
+                   $("#lstData").html(data);
+                   SetTotalDayHrs();
+                   GetTotalHrsData();
+               }
+           });
+        }
+
+        function SetTotalDayHrs() {
+            var totalHrs = 0.0;
+            $("#task_table > tbody > tr").each(function () {
+                totalHrs = totalHrs + parseFloat($(this).find('td').eq(7).text());
+            });
+            $("#TotalHrsDay").text(totalHrs.toFixed(2));
+
+            if (totalHrs < 8.5) {
+                $('.total-hrs-day').css('color', 'red');
+            } else if (totalHrs == 8.5) {
+                $('.total-hrs-day').css('color', 'green');
+            } else {
+                $('.total-hrs-day').css('color', 'black');
+            }
+        }
+
+        function GetTotalHrsData() {
+            var _FromDate = $("#FromDate").val();
+            var _EndDate = $("#EndDate").val();
+            $.ajax({
+                json: 'POST',
+                url: "@Url.Action("GetTotalHrs", "Home")",
+                datatype: "json",
+                data: { DateFrom: _FromDate, DateTo: _EndDate },
+                async: false,
+                success: function (data) {
+                    $("#valMon").text('0.0');
+                    $("#valTue").text('0.0');
+                    $("#valWed").text('0.0');
+                    $("#valThu").text('0.0');
+                    $("#valFri").text('0.0');
+                    $("#valSat").text('0.0');
+                    $("#valSun").text('0.0');
+
+                    if (data) {
+                        $.each(data, function (i, currProgram) {
+
+                            switch (currProgram.Date) {
+                                case $("#dateMon").text():
+                                        $("#valMon").text(currProgram.Hrs);
+                                    break;
+                                case $("#dateTue").text():
+                                        $("#valTue").text(currProgram.Hrs);
+                                    break;
+                                case $("#dateWed").text():
+                                        $("#valWed").text(currProgram.Hrs);
+                                    break;
+                                case $("#dateThu").text():
+                                        $("#valThu").text(currProgram.Hrs);
+                                    break;
+                                case $("#dateFri").text():
+                                        $("#valFri").text(currProgram.Hrs);
+                                    break;
+                                case $("#dateSat").text():
+                                        $("#valSat").text(currProgram.Hrs);
+                                    break;
+                                case $("#dateSun").text():
+                                        $("#valSun").text(currProgram.Hrs);
+                                    break;
+                                default:
+                                // code block
+                            }
+
+                        });
+                        TotalCal();
+                    } else {
+
+                    }
+                }
+            });
+        }
+
+    </script>*@

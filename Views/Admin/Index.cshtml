@@ -1,0 +1,149 @@
+﻿@using System.Web.Optimization;
+@using TimeBookingSystem.Models;
+@{
+    ViewBag.Title = "Time Booking System";
+    // UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["__userDetails"];
+}
+<div class="container">
+    <!-- Page-Title -->
+
+    <div class="row" style="margin-top:-10px;">
+    </div>
+
+    <div class="row" id="userData">
+        @Html.Partial("_PartialUserData")
+    </div> <!-- End Row -->
+
+
+</div> <!-- container -->
+<script type="text/javascript">
+    $(document).ready(function () {   
+
+        $("body").on("click", "#btnAdd", function () {
+            //Reference the Name and Country TextBoxes.
+
+            var txtDomainId = $("#txtDomainId");
+            var txtEmpCode = $("#txtEmpCode");
+            var txtName = $("#txtName");
+            var txtSegment = $("#txtSegment");
+            var txtEmailId = $("#txtEmailId");
+            var txtActive = $("#txtActive");
+
+            ////Get the reference of the Table's TBODY element.
+
+            if (!txtDomainId.val()) {
+                toastr.warning("Please enter Domain Id", "Time Booking System");
+                return false;
+            }
+
+            if (!txtEmpCode.val()) {
+                toastr.warning("Please enter Emp Code", "Time Booking System");
+                return false;
+            }
+            if (!txtName.val()) {
+                toastr.warning("Please enter Name", "Time Booking System");
+                return false;
+            }
+
+            if (!txtSegment.val()) {
+                toastr.warning("Please enter Segment", "Time Booking System");
+                return false;
+            }
+
+            if (!txtEmailId.val()) {
+                toastr.warning("Please enter Email Id", "Time Booking System");
+                return false;
+            }
+
+            if (!txtActive.val()) {
+                toastr.warning("Please select user is Active or Not", "Time Booking System");
+                return false;
+            }
+
+           
+            ////Clear the TextBoxes.
+            AddNewAuthorisedUser(txtDomainId.val(), txtEmpCode.val() ,txtName.val(), txtSegment.val(), txtEmailId.val(), txtActive.val());
+            txtDomainId.val("");
+            txtEmpCode.val("");
+            txtName.val("");
+            txtSegment.val("");
+            txtEmailId.val("");
+            txtActive.val("");
+
+        });
+
+
+
+    });
+
+
+    function RemoveTableRow(button) {
+        //Determine the reference of the Row using the Button.
+        var row = $(button).closest("TR");
+        //   var name = $("TD", row).eq(0).html();
+        if (confirm("Do you want to remove?")) {
+            //Get the reference of the Table.
+            var table = $("#task_table")[0];
+            //Delete the Table row using it's Index.
+            table.deleteRow(row[0].rowIndex);
+        }
+    };
+
+    function ActiveDeActiveUserAndRecords(id, IsActive) {
+        $.ajax({
+            json: 'POST',
+            url: "@Url.Action("ActiveDeActiveUserAndRecords", "Admin")",
+            datatype: "json",
+            data: { id: id, IsActive: IsActive },
+            async: false,
+            success: function (data) {
+                var msg = data.Msg;
+                var IsSuccess = data.IsSuccess;
+
+                if (IsSuccess) {
+                    toastr.success(msg, "Time Booking System");
+                } else {
+                    toastr.warning(msg, "Time Booking System");
+                }
+                GetAllUser();
+            }
+        });
+    }
+
+
+      function GetAllUser() {
+        $.ajax({
+            json: 'POST',
+            url: "@Url.Action("GetAllUser", "Admin")",
+            datatype: "json",
+            async: false,
+            success: function (data) {
+                $("#userData").html(data);
+            }
+        });
+    }
+
+    function AddNewAuthorisedUser(_domainId, _empcode, _empName, _segment, _emailId, _isActive) {
+        $.ajax({
+            json: 'POST',
+            url: "@Url.Action("AddNewAuthorisedUser", "Admin")",
+            datatype: "json",
+            data: { domainId: _domainId, empcode: _empcode, empName: _empName, segment: _segment, emailId: _emailId, isActive: _isActive },
+            async: false,
+            success: function (data) {
+                var msg = data.Msg;
+                var IsSuccess = data.IsSuccess;
+
+                if (IsSuccess) {
+                    toastr.success(msg, "Time Booking System");
+                } else {
+                    toastr.warning(msg, "Time Booking System");
+                }
+                GetAllUser();
+            }
+        });
+    }
+
+
+
+</script>

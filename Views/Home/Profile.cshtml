@@ -1,0 +1,26 @@
+﻿@using System.Web.Optimization;
+@using TimeBookingSystem.Models;
+@{
+    ViewBag.Title = "Time Booking System";
+    UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["__UserInfo"];
+}
+<style>
+    .panel .panel-body {
+        padding: 10px;
+        margin: 0px 20px;
+    }
+</style>
+
+<div class="container">
+    <!-- Page-Title -->
+    <div class="row horizontal-center" style="margin: 10px;">
+        <h5 class="time-range-badget">
+            Working Times Recorded from Monday,&nbsp;<lable id="lblStartDate"> </lable> to Sunday,&nbsp;<label id="lblEndDate" style="font-weight:500;"> </label>.
+        </h5>
+    </div>
+
+</div> <!-- container -->
+
+<script type="text/javascript">
+    var _user = @Html.Raw(Json.Encode(_userInfo));
+</script>

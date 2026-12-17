@@ -1,0 +1,138 @@
+﻿@using System.Web.Optimization;
+@using TimeBookingSystem.Models;
+@{
+    ViewBag.Title = "Time Booking System";
+    // UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["__userDetails"];
+}
+
+<style>
+    .date-range-bg {
+        display: flex;
+        /*border: 1px solid #979494;*/
+        border-radius: 20px;
+        background: rgba(21,142,163,1);
+    }
+</style>
+<div class="container">
+    <!-- Page-Title -->
+    <form id="form">
+        <div class="row" style="margin-top:-10px;">
+            @*<h4>Date Range</h4>*@
+            <div class="row horizontal-center" style="display:flex">
+                <div class="col-lg-6 col-sm-6 date-range-bg">
+                    <div class="input-daterange input-group" id="date-range" style="margin-left: 5px;">
+                        <span class="input-group-addon bg-primary text-white b-0">From Date</span>
+                        <input style="color:#000;font-weight:500;" for="FromDateExport" type="text" placeholder="From Date" class="form-control" name="FromDateExport" id="FromDateExport" readonly/>
+                        <span class="input-group-addon bg-primary text-white b-0">To Date</span>
+                        <input style="color:#000;font-weight:500;" type="text" placeholder="End Date" class="form-control" for="EndDateExport" name="EndDateExport" id="EndDateExport" readonly/>
+                    </div>
+
+                    <div style="margin:5px;">
+                        <a href="javascript:GetTimesheetDataForExport();" style="padding:2px 10px;">
+                            <img src="~/Content/images/search.png" height="22" style="margin-left: 5px;" title="Search Data">
+                        </a>
+                    </div>
+                </div>
+
+                @*<a href="javascript:GetTimesheetDataForExportReport();">
+                    <img src="~/Content/images/excel.png" height="28" style="margin: 5px;padding-left: 15px;" title="Download Report">
+                </a>*@
+            </div>
+        </div>
+    </form>
+    <br />
+
+    <div class="row" id="timeSheetData">
+        @Html.Partial("_PartialSearchData")
+    </div>
+
+    <div class="row" id="timeSheetDataExport" style="display:none;">
+        @Html.Partial("_PartialExportData")
+    </div>
+    <!-- End Row -->
+
+
+</div> <!-- container -->
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $("#FromDateExport").datepicker({
+            dateFormat: 'dd-M-yy',
+            changeYear: true,
+            changeMonth: true,
+            maxDate: 0,
+            firstDay: 1,
+            onSelect: function (e) {
+            }
+        });
+
+        $("#EndDateExport").datepicker({
+            dateFormat: 'dd-M-yy',
+            changeYear: true,
+            changeMonth: true,
+            maxDate: 0,
+            firstDay: 1,
+            onSelect: function (e) {
+            }
+        });
+
+    });
+
+
+    function GetTimesheetDataForExport() {
+        var _startDate = $("#FromDateExport").val();
+        var _EndDate = $("#EndDateExport").val();
+
+        $.ajax({
+            json: 'POST',
+            url: "@Url.Action("GetTimesheetDataForExport", "Admin")",
+            datatype: "json",
+            data: { StartDate: _startDate, EndDate : _EndDate },
+            async: false,
+            success: function (data) {
+                $("#timeSheetData").html(data);
+            }
+        });
+    }
+
+    function ExportReport() {
+        var url = '@Url.Action("ExportReport", "Admin", new { StartDate = "__StartDate", EndDate = "__EndDate" })';
+        url = url.replace("__StartDate", $("#FromDateExport").val());
+        url = url.replace("__EndDate", $("#EndDateExport").val());
+        window.location = url;
+    }
+
+
+      function GetTimesheetDataForExportReport() {
+        var _startDate = $("#FromDateExport").val();
+        var _EndDate = $("#EndDateExport").val();
+
+        $.ajax({
+            json: 'POST',
+            url: "@Url.Action("ExportReport", "Admin")",
+            datatype: "json",
+            data: { StartDate: _startDate, EndDate : _EndDate },
+            async: false,
+            success: function (data) {
+                $("#timeSheetDataExport").html(data);
+               fnExcelReport();
+            }
+        });
+    }
+
+
+    function fnExcelReport() {
+        var table_div;
+        var a = document.createElement('a');
+
+        table_div = document.getElementById('tblExport');
+        a.download = "TBSReport" + new Date().toLocaleString();
+
+        var blobData = new Blob(['\ufeff' + table_div.outerHTML], { type: 'application/vnd.ms-excel' });
+        var url = window.URL.createObjectURL(blobData);
+
+        a.href = url;
+        a.click();
+    }
+
+</script>

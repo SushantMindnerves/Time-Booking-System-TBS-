@@ -1,0 +1,59 @@
+﻿@using System.Web.Optimization;
+@using TimeBookingSystem.Models;
+<div class="col-md-12">
+    <div class="panel panel-primary">
+        <div class="panel-heading">
+            <h2 class="panel-title"> Timesheet Data </h2>
+        </div>
+        <div class="panel-body table-responsive">
+            <table id="tblExport" class="table table-striped table-bordered nowrap" width="100%">
+                <thead>
+                    <tr style="border:1px solid #000;">
+                        <th>SR_NO</th>
+                        <th>PROFILE</th>
+                        <th>EMPLOYEENUMBER</th>
+                        <th>REC_ORDER</th>
+                        <th>ACTTYPE</th>
+                        <th>CATSHOURS</th>
+                        <th>WORKDATE</th>
+                        <th>ORDER_STATUS_DOTNET</th>
+                        <th>ORDER_DESCRIPTION</th>
+                        <th>COST_CENTER</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag._TimesheetModeListExport != null)
+                    {
+                        foreach (ExportTimesheetModel _exportTimesheetModel in ViewBag._TimesheetModeListExport)
+                        {
+                            <tr style="border:1px solid #000;">
+                                <td>@_exportTimesheetModel.SR_NO</td>
+                                <td>@_exportTimesheetModel.PROFILE</td>
+                                <td>@_exportTimesheetModel.EMPLOYEENUMBER</td>
+                                <td>@_exportTimesheetModel.REC_ORDER</td>
+                                <td>@_exportTimesheetModel.ACTTYPE</td>
+                                <td>@_exportTimesheetModel.CATSHOURS</td>
+                                <td>@_exportTimesheetModel.WORKDATE</td>
+                                <td>@_exportTimesheetModel.ORDER_STATUS_DOTNET</td>
+                                <td>@_exportTimesheetModel.OrderDescription</td>
+                                <td>@_exportTimesheetModel.CostCenter</td>
+                            </tr>
+                        }
+                    }
+                </tbody>                
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('#tblExport').DataTable({
+            responsive: false,
+            searching: true,
+            paging: true,
+            ordering: false,
+            info: false
+        });
+    });
+</script>

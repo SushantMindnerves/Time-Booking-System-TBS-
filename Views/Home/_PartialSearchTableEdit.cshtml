@@ -1,0 +1,70 @@
+﻿@using System.Web.Optimization;
+@using TimeBookingSystem.Models;
+@model IEnumerable<IOSearchModel>
+@{
+    ViewBag.Title = "";
+    // UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["__userDetails"];
+}
+
+<style>   
+    .form-group {
+         margin-bottom: 5px; 
+    }
+
+    table.dataTable {
+        margin-top: 10px !important;
+        margin-bottom: 0px !important;
+    }
+</style>
+<div>
+    <div class="panel panel-primary">
+        <div class="panel-heading" style="display:flex;justify-content:space-around;">
+            <h3 class="panel-title">Task Details  </h3>
+        </div>
+        <div class="table-responsive" style="padding:5px;">
+            <table id="search_table_Edit" class="table table-striped table-bordered nowrap" width="100%">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>CO Area</th>
+                        <th>Order Type</th>
+                        <th width="40%">Description</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var iOSearchModel in Model)
+                    {
+                        <tr>
+                            <td>@(iOSearchModel.Order)</td>
+                            <td>@(iOSearchModel.CO_Area)</td>
+                            <td>@(iOSearchModel.Order_Type)</td>
+                            <td>@(iOSearchModel.Description)</td>
+                            <td><a class="primary-btn-search" href="javascript:setValueFootEdit( '@iOSearchModel.Order','@iOSearchModel.CO_Area','@iOSearchModel.Order_Type','@iOSearchModel.Description' )">Select</a></td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#search_table_Edit').DataTable({
+            responsive: false,
+            searching: false,
+            paging: true,
+            ordering: false,
+            "scrollY": "200px",
+            "scrollCollapse": true,
+            info: false,
+            pageLength: 5
+        });
+
+    });
+
+
+</script>
+

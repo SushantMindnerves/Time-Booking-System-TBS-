@@ -1,0 +1,172 @@
+﻿@using System.Web.Optimization;
+@using TimeBookingSystem.Models;
+@model IEnumerable<TimesheetModel>
+
+@*@foreach (TimesheetModel _timesheetModel in Model)
+    {
+        if (_timesheetModel.IsSubmited)
+        {
+
+            <tr>
+                <td>@_timesheetModel.OrderId</td>
+                <td>@_timesheetModel.ActivityType</td>
+                <td>@_timesheetModel.OrderDescription</td>
+                <td>@_timesheetModel.ActivityDescription</td>
+                <td>@_timesheetModel.Remark</td>
+                <td>@_timesheetModel.Hrs</td>
+                <td><input class="dangor-btn" type="button" id="btnRemove" value="Remove" onclick='RemoveTableRow(this,@_timesheetModel.Id)' /></td>
+                <td hidden>@_timesheetModel.IsSubmited</td>
+            </tr>
+        }
+        else
+        {
+            <tr style="background: #f0f783;">
+                <td>@_timesheetModel.OrderId</td>
+                <td>@_timesheetModel.ActivityType</td>
+                <td>@_timesheetModel.OrderDescription</td>
+                <td>@_timesheetModel.ActivityDescription</td>
+                <td>@_timesheetModel.Remark</td>
+                <td>@_timesheetModel.Hrs</td>
+                <td><input class="dangor-btn" type="button" id="btnRemove" value="Remove" onclick='RemoveTableRow(this,@_timesheetModel.Id)' /></td>
+                <td hidden>@_timesheetModel.IsSubmited</td>
+            </tr>
+        }
+    }*@
+
+
+@foreach (TimesheetModel _timesheetModel in Model)
+{
+    if (_timesheetModel.IsSubmited)
+    {
+
+        <<tr data-row-id="@_timesheetModel.Id" data-order-id="@_timesheetModel.OrderId" data-activity-type="@_timesheetModel.ActivityType" data-order-description="@_timesheetModel.OrderDescription" data-activity-description="@_timesheetModel.ActivityDescription" data-remark="@_timesheetModel.Remark" data-hrs="@_timesheetModel.Hrs" data-is-submitted="@_timesheetModel.IsSubmited">
+    <td>
+        <div class="searchable-cell" data-field="OrderId">
+            <div class="input-group bootstrap-timepicker" style="display: flex; cursor: pointer;">
+                <input type="text" class="search_IO input_box_table editable-cell" value="@_timesheetModel.OrderId" readonly />
+                <i class="glyphicon glyphicon-search searchImg search_IO" aria-hidden="true" onclick="openInternalOrderPopup(this);"></i>
+            </div>
+        </div>
+    </td>
+    <td>
+        <select class="editable-cell">
+            <option value="TSGCPR" @(string.Equals(_timesheetModel.ActivityType, "TSGCPR") ? "selected" : "")>TSGCPR</option>
+            <option value="TSGSTA" @(string.Equals(_timesheetModel.ActivityType, "TSGSTA") ? "selected" : "")>TSGSTA</option>
+            <!-- Add more options as needed -->
+        </select>
+    </td>
+    <td>
+        <div class="searchable-cell">
+            <div class="input-group bootstrap-timepicker" style="display: flex; cursor: pointer;">
+                <input type="text" class="IODesc input_box_table editable-cell" value="@_timesheetModel.OrderDescription" readonly />
+                <i class="glyphicon glyphicon-search searchImg search_IO" aria-hidden="true" onclick="openInternalOrderPopup(this);"></i>
+            </div>
+        </div>
+    </td>
+    <td>
+        <textarea class="editable-cell input_box_table" style="text-align:start;">@_timesheetModel.ActivityDescription</textarea>
+    </td>
+    <td>
+        <textarea class="editable-cell input_box_table" style="text-align:start;">@_timesheetModel.Remark</textarea>
+    </td>
+    <td><input type="text" class="editable-cell" value="@_timesheetModel.Hrs" onkeypress="validateInputRecalculateTotal(this)" /></td>
+    <td><input class="dangor-btn" type="button" id="btnRemove" value="Remove" onclick='RemoveTableRow(this,@_timesheetModel.Id)' /></td>
+    <td hidden>@_timesheetModel.IsSubmited</td>
+   
+
+</tr>
+    }
+    else
+    {
+        <tr style="background: #f0f783;" data-row-id="@_timesheetModel.Id" data-order-id="@_timesheetModel.OrderId" data-activity-type="@_timesheetModel.ActivityType" data-order-description="@_timesheetModel.OrderDescription" data-activity-description="@_timesheetModel.ActivityDescription" data-remark="@_timesheetModel.Remark" data-hrs="@_timesheetModel.Hrs" data-is-submitted="@_timesheetModel.IsSubmited">
+            <td>
+                <div class="searchable-cell" data-field="OrderId">
+                    <div class="input-group bootstrap-timepicker" style="display: flex; cursor: pointer;">
+                        <input type="text" class="search_IO input_box_table editable-cell" value="@_timesheetModel.OrderId" readonly />
+                        <i class="glyphicon glyphicon-search searchImg search_IO" aria-hidden="true" onclick="openInternalOrderPopup(this);"></i>
+                    </div>
+                </div>
+            </td>
+            <td>
+                <select class="editable-cell">
+                    <option value="TSGCPR" @(string.Equals(_timesheetModel.ActivityType, "TSGCPR") ? "selected" : "")>TSGCPR</option>
+                    <option value="TSGSTA" @(string.Equals(_timesheetModel.ActivityType, "TSGSTA") ? "selected" : "")>TSGSTA</option>
+                    <!-- Add more options as needed -->
+                </select>
+            </td>
+
+            <td>
+                <div class="searchable-cell">
+                    <div class="input-group bootstrap-timepicker" style="display: flex; cursor: pointer;">
+                        <input type="text" class="IODesc input_box_table editable-cell" value="@_timesheetModel.OrderDescription" readonly />
+                        <i class="glyphicon glyphicon-search searchImg search_IO" aria-hidden="true" onclick="openInternalOrderPopup(this);"></i>
+                    </div>
+                </div>
+            </td>
+            <td>
+                <textarea class="editable-cell input_box_table" style="text-align:start;">@_timesheetModel.ActivityDescription</textarea>
+            </td>
+            <td>
+                <textarea class="editable-cell input_box_table" style="text-align:start;">@_timesheetModel.Remark</textarea>
+            </td>
+            <td><input type="text" class="editable-cell" value="@_timesheetModel.Hrs" onkeypress="validateInputRecalculateTotal(this)" /></td>
+            <td><input class="dangor-btn" type="button" id="btnRemove" value="Remove" onclick='RemoveTableRow(this,@_timesheetModel.Id)' /></td>
+            @*<td><input class="dangor-btn" type="button" id="btnCarryForward" value="Carry Forward" onclick='carryForwardData("Mon", "Tue")' /></td>*@
+            <td hidden>@_timesheetModel.IsSubmited</td>
+        </tr>
+    }
+}
+
+<script>
+    $(document).ready(function () {
+        debugger;
+        var models = @Html.Raw(Json.Encode(Model));
+        $("#IdSubmitted").hide();
+        $("#IdNotSubmitted").hide();
+
+        //if (models.length > 0) {
+        //    var model = models[0];
+        //    if (model.IsSubmited) {
+        //        $("#IdSubmitted").show();
+        //        $("#IdNotSubmitted").hide();
+        //    } else {
+        //        $("#IdSubmitted").hide();
+        //        $("#IdNotSubmitted").show();
+        //    }
+        //}
+        //else if (isCarryForward === true) {
+
+        //    $("#IdSubmitted").hide();
+        //    $("#IdNotSubmitted").hide();
+        //} else {
+
+        //    $("#IdSubmitted").hide();
+        //    $("#IdNotSubmitted").hide();
+        //}
+        if (models.length > 0) {
+            var model = models[0];
+
+            // Check txthrs condition
+            if (model.Hrs === null) {
+                // Hide both IDs when Hrs is null
+                $("#IdSubmitted").hide();
+                $("#IdNotSubmitted").hide();
+            } else if (model.Hrs !== undefined && model.Hrs !== "") {
+                // Show/hide IDs based on other conditions
+                if (model.IsSubmited) {
+                    $("#IdSubmitted").show();
+                    $("#IdNotSubmitted").hide();
+                } else {
+                    $("#IdSubmitted").hide();
+                    $("#IdNotSubmitted").show();
+                }
+            }
+        }
+       // checkCarryForward(models);
+    });
+
+
+    
+    
+</script>
+

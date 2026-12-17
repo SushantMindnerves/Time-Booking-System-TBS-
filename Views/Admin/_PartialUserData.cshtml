@@ -1,0 +1,98 @@
+﻿@using System.Web.Optimization;
+@using TimeBookingSystem.Models;
+
+<div class="col-md-12">
+    <div class="panel panel-primary">
+        <div class="panel-heading">
+            <h2 class="panel-title">Manage Users</h2>
+        </div>
+        <div class="panel-body table-responsive">
+            <table id="task_table" class="table table-striped table-bordered nowrap" width="100%">
+                <thead>
+                    <tr>
+                        <th class="hidden">User ID</th>
+                        <th>Domain Id</th>
+                        <th>Emp Code</th>
+                        <th>Name</th>
+                        <th>Segment</th>
+                        <th>Email Id</th>
+                        <th>Active</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag._UserMasterList != null)
+                    {
+                        foreach (UserMaster _UserMaster in ViewBag._UserMasterList)
+                        {
+                            <tr>
+                                <td class="hidden">@_UserMaster.userId</td>
+                                <td>@_UserMaster.DomainID</td>
+                                <td>@_UserMaster.Empcode</td>
+                                <td>@_UserMaster.Name</td>
+                                <td>@_UserMaster.Segment</td>
+                                <td>@_UserMaster.EmailId</td>
+                                <td>@_UserMaster.Active</td>
+                                <td style="display:flex;">
+                                    <a class="dangor-btn" style="background: rgb(3 93 108); border: 1px solid rgb(3 93 108);" type="button" id="btnActive" value="Active" alt="Active"
+                                       href="javascript:ActiveDeActiveUserAndRecords(@_UserMaster.userId,true);">
+                                        <i class="fa fa-check" aria-hidden="true"></i>
+                                    </a>
+
+                                    <a style="margin-left:10px;" class="dangor-btn" type="button" id="btnDelete" value="De-Active" alt="De-Active"
+                                       href="javascript:ActiveDeActiveUserAndRecords(@_UserMaster.userId,false);">
+                                        <i class="fa fa-close" aria-hidden="true"></i>
+                                    </a>
+                                   
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td>
+                            <input type="text" class="search_IO input_box_table" id="txtDomainId"
+                                   placeholder="Domain Id" />
+                        </td>
+                        <td>
+                            <input type="text" class="search_IO input_box_table" id="txtEmpCode"
+                                   placeholder="Emp Code" />
+                        </td>
+
+                        <td>
+                            <input type="text" id="txtName" style="padding-right:25px;"
+                                   class="search_IO input_box_table" placeholder="Name" />
+                        </td>
+                        <td>
+                            <input id="txtSegment" class="input_box_table" type="text" placeholder="Segment">
+                        </td>
+                        <td>
+                            <input id="txtEmailId" class="input_box_table" type="text" placeholder="Email Id">
+                        </td>
+                        <td>
+                            <select class="activity-type" name="txtActive" id="txtActive">
+                                <option selected="selected" value="">Select</option>
+                                <option value="True">True</option>
+                                <option value="False">False</option>
+                            </select>
+                        </td>
+                        <td><input class="primary-btn" type="button" id="btnAdd" value="Add" formaction='@Url.Action("AddData", "Home")' /></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('#task_table').DataTable({
+            responsive: false,
+            searching: true,
+            paging: true,
+            ordering: false,
+            info: false
+        });
+    });
+</script>
